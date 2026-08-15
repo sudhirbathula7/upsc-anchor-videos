@@ -1,0 +1,9 @@
+openai
+python-dotenv
+rich
+typer
+pyyaml
+jinja2
+markdown
+tqdm
+gitpython
