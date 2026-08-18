@@ -51,3 +51,34 @@
 PASTE THE FINAL APPROVED SCRIPT BELOW THIS LINE.
 
 ---
+FINAL 60-SECOND SCRIPT
+
+Video ID: GEO-INTERIOR-01
+
+Working Title: How Earthquakes Reveal What Is Inside Earth
+
+Estimated Duration: 60 seconds
+
+Word Count: 144
+
+Narration
+
+Humans have barely scratched Earth’s surface—so how do we know there is a liquid core thousands of kilometres below us?
+
+The answer comes from earthquakes.
+
+When an earthquake occurs, it sends seismic waves through Earth. As these waves pass through materials with different properties, their speed and direction change. Seismographs around the world record these changes.
+
+Here is the crucial clue: P-waves can travel through both solids and liquids, but they bend strongly at major internal boundaries. S-waves behave differently—they cannot travel through liquids.
+
+So when S-waves fail to pass through the outer core, scientists infer that it is liquid. Changes in seismic-wave behaviour also reveal boundaries between Earth’s crust, mantle and core.
+
+Think of it like scanning the planet from the inside: the earthquake is the source, Earth is the object being scanned, and seismographs are the detectors.
+
+Memory Anchor
+
+Earthquake = source; Earth = scan; seismographs = detectors.
+
+UPSC Takeaway
+
+Seismic-wave behaviour provides key indirect evidence for Earth’s layered interior and the liquid state of the outer core.

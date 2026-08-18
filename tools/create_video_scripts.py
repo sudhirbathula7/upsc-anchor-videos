@@ -543,190 +543,45 @@ Each proposed video must have a distinct learning purpose.
 
 
 ============================================================
-MACHINE-PARSABLE OUTPUT FORMAT — MANDATORY
+REQUIRED OUTPUT FOR EACH VIDEO
 ============================================================
 
-The output will be read automatically by Python.
+Include:
 
-EVERY video MUST use EXACTLY this format.
-Do not change headings, field names, Markdown markers, or line placement.
-
-## VIDEO 01 — Working Title
-
-**Video ID:** GEO-INTERIOR-01
-**Core Question:** One clear question.
-**Hook:** One clear hook.
-**Core Explanation:** 1–3 concise sentences.
-**Payoff:** One clear insight.
-**UPSC Value:** Concise exam relevance.
-**Primary Visual:** Main teaching visual.
-**Memory Opportunity:** Short memory anchor.
-**NCERT Relationship:** DIRECT NCERT
-**NCERT Score:** 40/40
-**UPSC Score:** 40/40
-**Current Affairs Score:** 30/40
-**TOTAL SCORE:** 110/120
-**Decision:** PRODUCE
-**Save Potential:** HIGH
-**Visual Potential:** HIGH
-**Priority:** A
-
----
-
-Then repeat the exact structure for VIDEO 02, VIDEO 03, and so on.
-
-STRICT RULES:
-
-1. Every heading must be exactly:
-   ## VIDEO XX — Title
-
-2. VIDEO numbers must use two digits:
-   VIDEO 01, VIDEO 02, VIDEO 03.
-
-3. EVERY field value must be on the SAME LINE as its field name.
-
-4. Use exactly these field names:
-   Video ID
-   Core Question
-   Hook
-   Core Explanation
-   Payoff
-   UPSC Value
-   Primary Visual
-   Memory Opportunity
-   NCERT Relationship
-   NCERT Score
-   UPSC Score
-   Current Affairs Score
-   TOTAL SCORE
-   Decision
-   Save Potential
-   Visual Potential
-   Priority
-
-5. Do not rename any field.
-
-6. Score fields MUST contain numeric values in these exact forms:
-   **NCERT Score:** 40/40
-   **UPSC Score:** 30/40
-   **Current Affairs Score:** 20/40
-   **TOTAL SCORE:** 90/120
-
-7. TOTAL SCORE MUST equal:
-   NCERT Score + UPSC Score + Current Affairs Score.
-
-8. Do not write words such as "High" or "Strong" in a score field.
-
-9. NCERT Score, UPSC Score and Current Affairs Score may use only:
-   40/40
-   30/40
-   20/40
-   10/40
-
-10. TOTAL SCORE must therefore be a numeric multiple of 10 between 30/120 and 120/120.
-
-11. Decision must obey:
-    80/120 or above = PRODUCE
-    below 80/120 = RESERVE
-
-12. Use exactly one NCERT Relationship:
-    DIRECT NCERT
-    RELATED NCERT
-    EXTENSION
-
-13. Use exactly one Decision:
-    PRODUCE
-    RESERVE
-
-14. Use exactly one Save Potential:
-    HIGH
-    MEDIUM
-    LOW
-
-15. Use exactly one Visual Potential:
-    HIGH
-    MEDIUM
-    LOW
-
-16. Use exactly one Priority:
-    A
-    B
-    C
-
-17. Every video block must end with:
-    ---
-
-18. Do not use tables for individual video blocks.
-
-19. Do not put individual video blocks inside code fences.
-
-20. Do not add extra fields inside a VIDEO block.
-
-21. Video IDs must remain unique within the topic.
-
-22. IMPORTANT FOR RANKING:
-    After calculating all TOTAL SCORE values, arrange the VIDEO blocks
-    themselves from HIGHEST TOTAL SCORE to LOWEST TOTAL SCORE.
-
-    Therefore:
-    VIDEO 01 = highest-rated candidate
-    VIDEO 02 = second-highest-rated candidate
-    VIDEO 03 = third-highest-rated candidate
-    and so on.
-
-    If two videos have the same TOTAL SCORE, rank the more important
-    UPSC/NCERT teaching concept first.
-
-23. Before returning the answer, silently validate every video:
-    - all required fields exist;
-    - all scores are numeric;
-    - TOTAL SCORE arithmetic is correct;
-    - Decision matches the 80-point rule;
-    - VIDEO blocks are in descending TOTAL SCORE order.
+Video ID
+Working Title
+Core Question
+Hook
+Core Explanation
+Payoff / "I Didn't Know That" Moment
+UPSC Value
+Primary Visual
+Memory Opportunity
+NCERT Relationship: DIRECT NCERT / RELATED NCERT / EXTENSION
+NCERT Score: __/40
+UPSC Score: __/40
+Current Affairs Score: __/40
+TOTAL SCORE: __/120
+Decision: PRODUCE / RESERVE
+Save Potential: HIGH / MEDIUM / LOW
+Visual Potential: HIGH / MEDIUM / LOW
+Priority: A / B / C
 
 
 ============================================================
 FINAL OUTPUT SECTIONS
 ============================================================
 
-Return ONLY:
+Return only:
 
-# 60-SECOND CONTENT PLAN
-
-Then all VIDEO blocks in descending TOTAL SCORE order.
-
-Then:
-
-# PRODUCTION ORDER
-
-Include only PRODUCE videos.
-Use the same descending score order.
-Show Video ID, title and TOTAL SCORE.
-
-Then:
-
-# RESERVE LIST
-
-Include only RESERVE videos.
-Use the same descending score order.
-Show Video ID, title and TOTAL SCORE.
-
-Then:
-
-# COVERAGE CHECK
-
-Briefly show:
-- Covered by PRODUCE videos
-- Covered by RESERVE videos
-- Not worth a standalone video
+1. 60-SECOND CONTENT PLAN
+2. PRODUCTION ORDER — only videos scoring 80 or above
+3. RESERVE LIST — videos scoring below 80
+4. COVERAGE CHECK
 
 Do NOT write final narration scripts yet.
 Do NOT explain your process.
 Do NOT ask for additional inputs.
-Do NOT add introductory or concluding commentary.
-
-CRITICAL:
-The Python parser depends on the exact field names and score syntax above.
 """
 
     prompt_file.write_text(
