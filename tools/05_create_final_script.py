@@ -8,21 +8,19 @@ import re
 
 ROOT = Path(__file__).resolve().parent.parent
 
-VIDEO_SCRIPTS_DIR = ROOT / "video_scripts"
-BLUEPRINTS_DIR = ROOT / "blueprints"
-NCERT_SUMMARIES_DIR = ROOT / "ncert_summaries"
+VIDEO_SCRIPTS_DIR = ROOT / "03_video_scripts"
+BLUEPRINTS_DIR = ROOT / "02_blueprints"
+NCERT_SUMMARIES_DIR = ROOT / "01_ncert_summaries"
 
 PROMPTS_DIR = ROOT / "prompts"
-STORYBOARD_INSTRUCTIONS = (
-    PROMPTS_DIR / "storyboard_instructions.md"
+FINAL_SCRIPT_INSTRUCTIONS = (
+    PROMPTS_DIR / "final_script_instructions.md"
 )
 
 TEMP_DIR = ROOT / "temp"
-STORYBOARD_PROMPTS_DIR = (
-    TEMP_DIR / "storyboard_prompts"
+FINAL_SCRIPT_PROMPTS_DIR = (
+    TEMP_DIR / "final_script_prompts"
 )
-
-STORYBOARDS_DIR = ROOT / "storyboards"
 
 
 # =========================================================
@@ -41,7 +39,7 @@ def pretty_name(text):
 
 def parse_topic_folder(folder):
     """
-    Expected:
+    Expected folder:
     019_structure_and_layers_of_the_earth
     """
 
@@ -85,7 +83,9 @@ def get_topic_folders(subject_folder):
         )
 
         if parsed:
-            topics.append(parsed)
+            topics.append(
+                parsed
+            )
 
     return sorted(
         topics,
@@ -93,146 +93,106 @@ def get_topic_folders(subject_folder):
     )
 
 
-def extract_score(text, file_path):
+def parse_score_from_filename(file_path):
     """
-    Prefer TOTAL SCORE inside the file.
-    Fall back to ranked filename.
+    Expected examples:
+
+    01_GEO-INTERIOR-07_110.md
+    05_GEO-INTERIOR-08_090_RESERVE.md
     """
 
-    match = re.search(
-        r"\*\*TOTAL SCORE:\*\*\s*(\d+)/120",
-        text,
-        flags=re.IGNORECASE
-    )
-
-    if match:
-        return int(match.group(1))
-
-    match = re.search(
-        r"## Score\s+\*\*(\d+)/120\*\*",
-        text,
-        flags=re.IGNORECASE
-    )
-
-    if match:
-        return int(match.group(1))
-
-    match = re.search(
-        r"_(\d{3})(?:_RESERVE)?$",
+    match = re.match(
+        r"^(\d+)_([A-Za-z0-9_-]+)_(\d{3})(?:_RESERVE)?$",
         file_path.stem
-    )
-
-    if match:
-        return int(match.group(1))
-
-    return 0
-
-
-def extract_video_id(text, file_path):
-    match = re.search(
-        r"\*\*Video ID:\*\*\s*([A-Za-z0-9_-]+)",
-        text,
-        flags=re.IGNORECASE
-    )
-
-    if match:
-        return match.group(1)
-
-    match = re.search(
-        r"^#\s+([A-Za-z0-9_-]+)\s+[—-]",
-        text,
-        flags=re.MULTILINE
-    )
-
-    if match:
-        return match.group(1)
-
-    match = re.search(
-        r"(GEO-[A-Za-z0-9_-]+)",
-        file_path.stem,
-        flags=re.IGNORECASE
-    )
-
-    if match:
-        return match.group(1)
-
-    return None
-
-
-def extract_title(text, file_path):
-    match = re.search(
-        r"^#\s+[A-Za-z0-9_-]+\s+[—-]\s+(.+?)\s*$",
-        text,
-        flags=re.MULTILINE
-    )
-
-    if match:
-        return match.group(1).strip()
-
-    match = re.search(
-        r"\*\*Working Title:\*\*\s*(.+)",
-        text,
-        flags=re.IGNORECASE
-    )
-
-    if match:
-        return match.group(1).strip()
-
-    return pretty_name(file_path.stem)
-
-
-def extract_final_script_section(text):
-    """
-    Extract completed content beneath:
-    # FINAL 60-SECOND SCRIPT
-
-    The original placeholder may remain in the file.
-    A script is considered complete when meaningful content
-    remains after removing that placeholder/separators.
-    """
-
-    match = re.search(
-        r"(?im)^\s*#\s*FINAL\s+60[-–— ]SECOND\s+SCRIPT\s*$",
-        text
     )
 
     if not match:
         return None
 
-    section = text[match.end():].strip()
+    return {
+        "rank": int(match.group(1)),
+        "video_id": match.group(2),
+        "score": int(match.group(3)),
+    }
 
-    # Remove placeholder wherever it remains.
-    section = re.sub(
-        r"(?i)PASTE\s+THE\s+FINAL\s+APPROVED\s+SCRIPT\s+BELOW\s+THIS\s+LINE\.?",
-        "",
-        section
-    ).strip()
 
-    # Remove Markdown separators at the beginning/end.
-    section = re.sub(
-        r"^\s*(?:---+\s*)+",
-        "",
-        section
-    ).strip()
+def extract_score_from_content(text):
+    patterns = [
+        r"(?im)^\s*(?:\*\*)?(?:#{1,6}\s*)?(?:\*\*)?"
+        r"TOTAL\s+SCORE:\s*(?:\*\*)?(\d+)\s*/\s*120(?:\*\*)?\s*$",
+        r"(?im)^\s*(?:\*\*)?#{1,6}\s*Score(?:\*\*)?\s*$"
+        r"\s*(?:\*\*)?(\d+)\s*/\s*120(?:\*\*)?",
+    ]
 
-    section = re.sub(
-        r"(?:\s*---+)+\s*$",
-        "",
-        section
-    ).strip()
+    for pattern in patterns:
+        match = re.search(pattern, text, flags=re.IGNORECASE | re.MULTILINE)
+        if match:
+            return int(match.group(1))
 
-    # Empty / placeholder-only section.
-    if len(section) < 100:
-        return None
+    return 0
 
-    return section
 
-def get_finished_video_files(topic_folder):
-    """
-    Only return individual files that already contain
-    a completed final script.
-    """
 
+def extract_rank_from_content(text):
+    match = re.search(
+        r"(?im)^\s*(?:\*\*)?#{1,6}\s*Production\s+Rank(?:\*\*)?\s*$"
+        r"\s*(?:\*\*)?(\d+)(?:\*\*)?",
+        text
+    )
+
+    if match:
+        return int(match.group(1))
+
+    return 999
+
+
+
+def extract_video_id(text):
+    match = re.search(
+        r"(?im)^\s*(?:\*\*)?Video\s+ID:(?:\*\*)?\s*"
+        r"([A-Za-z0-9_-]+)\s*(?:\*\*)?$",
+        text
+    )
+
+    if match:
+        return match.group(1)
+
+    heading = re.search(
+        r"(?im)^\s*(?:\*\*)?#\s+([A-Za-z0-9_-]+)\s+[—-]",
+        text
+    )
+
+    if heading:
+        return heading.group(1)
+
+    return None
+
+
+
+def extract_title(text, fallback_name):
+    match = re.search(
+        r"(?im)^\s*(?:\*\*)?#\s+[A-Za-z0-9_-]+\s+[—-]\s+"
+        r"(.+?)\s*(?:\*\*)?$",
+        text
+    )
+
+    if match:
+        return match.group(1).strip().replace("**", "").strip()
+
+    match = re.search(
+        r"(?im)^\s*(?:\*\*)?Working\s+Title:(?:\*\*)?\s*(.+?)"
+        r"\s*(?:\*\*)?$",
+        text
+    )
+
+    if match:
+        return match.group(1).strip().replace("**", "").strip()
+
+    return fallback_name
+
+
+
+def get_video_files(topic_folder):
     videos = []
 
     for file in topic_folder.glob("*.md"):
@@ -241,38 +201,51 @@ def get_finished_video_files(topic_folder):
             encoding="utf-8"
         )
 
-        final_script = extract_final_script_section(
-            text
+        filename_data = (
+            parse_score_from_filename(
+                file
+            )
         )
 
-        if final_script is None:
-            continue
+        score = (
+            filename_data["score"]
+            if filename_data
+            else extract_score_from_content(
+                text
+            )
+        )
 
-        video_id = extract_video_id(
-            text,
-            file
+        rank = (
+            filename_data["rank"]
+            if filename_data
+            else extract_rank_from_content(
+                text
+            )
+        )
+
+        video_id = (
+            filename_data["video_id"]
+            if filename_data
+            else extract_video_id(
+                text
+            )
         )
 
         if not video_id:
             continue
 
-        score = extract_score(
-            text,
-            file
-        )
-
         title = extract_title(
             text,
-            file
+            file.stem
         )
 
         videos.append(
             {
                 "file": file,
                 "text": text,
-                "final_script": final_script,
-                "video_id": video_id,
+                "rank": rank,
                 "score": score,
+                "video_id": video_id,
                 "title": title,
             }
         )
@@ -280,9 +253,17 @@ def get_finished_video_files(topic_folder):
     videos.sort(
         key=lambda item: (
             -item["score"],
+            item["rank"],
             item["video_id"]
         )
     )
+
+    # Reassign visible rank based on current score order.
+    for index, video in enumerate(
+        videos,
+        start=1
+    ):
+        video["display_rank"] = index
 
     return videos
 
@@ -293,7 +274,8 @@ def find_matching_file(
     topic_number
 ):
     """
-    Find exactly one numbered topic .md file.
+    Find a numbered topic file inside:
+    <base>/<subject>/...
     """
 
     subject_dir = (
@@ -301,7 +283,7 @@ def find_matching_file(
         / subject_slug
     )
 
-    if base_dir.name == "ncert_summaries":
+    if base_dir.name == "01_ncert_summaries":
         subject_dir = (
             subject_dir
             / "md"
@@ -314,8 +296,12 @@ def find_matching_file(
 
     matches = sorted(
         file
-        for file in subject_dir.glob("*.md")
-        if file.name.startswith(prefix)
+        for file in subject_dir.glob(
+            "*.md"
+        )
+        if file.name.startswith(
+            prefix
+        )
     )
 
     if len(matches) != 1:
@@ -333,7 +319,7 @@ def main():
     print()
     print("=" * 68)
     print(
-        "        UPSC ANCHOR — CREATE STORYBOARD PROMPT"
+        "      UPSC ANCHOR — CREATE FINAL SCRIPT PROMPT"
     )
     print("=" * 68)
 
@@ -341,23 +327,24 @@ def main():
     # CHECK INSTRUCTIONS
     # =====================================================
 
-    if not STORYBOARD_INSTRUCTIONS.exists():
+    if not FINAL_SCRIPT_INSTRUCTIONS.exists():
 
         print()
         print(
-            "ERROR: storyboard_instructions.md not found."
+            "ERROR: final_script_instructions.md "
+            "not found."
         )
 
         print()
         print("Expected location:")
         print(
-            STORYBOARD_INSTRUCTIONS
+            FINAL_SCRIPT_INSTRUCTIONS
         )
 
         return
 
-    storyboard_instructions = (
-        STORYBOARD_INSTRUCTIONS
+    final_instructions = (
+        FINAL_SCRIPT_INSTRUCTIONS
         .read_text(
             encoding="utf-8"
         )
@@ -368,13 +355,15 @@ def main():
     # SUBJECT
     # =====================================================
 
-    subject_folders = get_subject_folders()
+    subject_folders = (
+        get_subject_folders()
+    )
 
     if not subject_folders:
 
         print()
         print(
-            "ERROR: No subject folders found in:"
+            "ERROR: No subject folders found."
         )
         print(
             VIDEO_SCRIPTS_DIR
@@ -431,7 +420,9 @@ def main():
         ]
     )
 
-    subject_slug = subject_folder.name
+    subject_slug = (
+        subject_folder.name
+    )
 
     subject_name = pretty_name(
         subject_slug
@@ -506,26 +497,26 @@ def main():
         return
 
     # =====================================================
-    # FINISHED PHASE-1 VIDEOS
+    # VIDEOS
     # =====================================================
 
-    videos = get_finished_video_files(
+    videos = get_video_files(
         topic["folder"]
     )
 
-    videos = [
+    # Phase 1 only: 80+
+    eligible = [
         video
         for video in videos
-        if video["score"] >= 100
+        if video["score"] >= 80
     ]
 
-    if not videos:
+    if not eligible:
 
         print()
         print(
-            "ERROR: No Phase-1 videos scoring "
-            "100/120 or above with completed "
-            "final scripts were found."
+            "ERROR: No Phase-1 videos "
+            "scoring 80/120 or above."
         )
 
         return
@@ -535,20 +526,20 @@ def main():
         f"TOPIC {topic['number']:03d} — "
         f"{topic['name']}"
     )
-
     print()
     print(
-        "STORYBOARD QUEUE — COMPLETED FINAL SCRIPTS"
+        "PHASE 1 — FINAL SCRIPT QUEUE "
+        "(80/120 OR ABOVE)"
     )
     print("-" * 68)
 
-    for rank, video in enumerate(
-        videos,
+    for index, video in enumerate(
+        eligible,
         start=1
     ):
 
         print(
-            f"{rank:02d}. "
+            f"{index:02d}. "
             f"{video['video_id']} | "
             f"{video['score']}/120 | "
             f"{video['title']}"
@@ -559,7 +550,7 @@ def main():
         selected_rank = int(
             input(
                 "\nEnter video rank "
-                "(1 = highest-rated finished script): "
+                "(1 = highest-rated): "
             )
         )
 
@@ -574,25 +565,25 @@ def main():
 
     if not (
         1 <= selected_rank
-        <= len(videos)
+        <= len(eligible)
     ):
 
         print()
         print(
             f"ERROR: Rank must be between "
-            f"1 and {len(videos)}."
+            f"1 and {len(eligible)}."
         )
 
         return
 
     selected_video = (
-        videos[
+        eligible[
             selected_rank - 1
         ]
     )
 
     # =====================================================
-    # SUPPORTING SOURCES
+    # SOURCE FILES
     # =====================================================
 
     ncert_file = find_matching_file(
@@ -601,17 +592,20 @@ def main():
         topic["number"]
     )
 
-    blueprint_file = find_matching_file(
-        BLUEPRINTS_DIR,
-        subject_slug,
-        topic["number"]
+    blueprint_file = (
+        find_matching_file(
+            BLUEPRINTS_DIR,
+            subject_slug,
+            topic["number"]
+        )
     )
 
     if ncert_file is None:
 
         print()
         print(
-            "ERROR: Matching NCERT summary not found."
+            "ERROR: Matching NCERT summary "
+            "could not be found."
         )
 
         return
@@ -620,7 +614,8 @@ def main():
 
         print()
         print(
-            "ERROR: Matching blueprint not found."
+            "ERROR: Matching blueprint "
+            "could not be found."
         )
 
         return
@@ -641,32 +636,39 @@ def main():
         .strip()
     )
 
+    individual_text = (
+        selected_video["text"]
+        .strip()
+    )
+
     # =====================================================
-    # CREATE STORYBOARD PROMPT
+    # CREATE PROMPT
     # =====================================================
 
-    STORYBOARD_PROMPTS_DIR.mkdir(
+    FINAL_SCRIPT_PROMPTS_DIR.mkdir(
         parents=True,
         exist_ok=True
     )
 
     prompt_file = (
-        STORYBOARD_PROMPTS_DIR
+        FINAL_SCRIPT_PROMPTS_DIR
         / (
             f"{selected_rank:02d}_"
             f"{selected_video['video_id']}_"
             f"{selected_video['score']:03d}_"
-            f"storyboard_prompt.txt"
+            f"final_script_prompt.txt"
         )
     )
 
-    generated_prompt = f"""# UPSC ANCHOR — BOOK-PAGE STORYBOARD GENERATION TASK
+    generated_prompt = f"""# UPSC ANCHOR — FINAL SCRIPT GENERATION TASK
 
 SUBJECT: {subject_name}
 
 TOPIC NUMBER: {topic["number"]}
 
 TOPIC: {topic["name"]}
+
+SELECTED VIDEO RANK: {selected_rank}
 
 VIDEO ID: {selected_video["video_id"]}
 
@@ -676,35 +678,28 @@ TOTAL SCORE: {selected_video["score"]}/120
 
 
 ============================================================
-IMPORTANT — FINAL NARRATION IS LOCKED
+IMPORTANT — THIS VIDEO IS ALREADY SELECTED
 ============================================================
 
-The final narration below is already approved.
+Do not propose alternative videos.
 
-DO NOT rewrite it.
-DO NOT paraphrase it.
-DO NOT shorten it.
-DO NOT add narration.
-DO NOT create an alternative script.
+Do not create a new content plan.
 
-Your job is to create ONLY the 4–5 page illustrated-book storyboard.
+Do not re-score the video.
+
+Do not ask for another topic.
+
+Create the final 60-second narration for THIS selected video only.
 
 
 ============================================================
-INDIVIDUAL VIDEO FILE
+APPROVED INDIVIDUAL VIDEO FILE
 ============================================================
 
 SOURCE:
 {selected_video["file"]}
 
-{selected_video["text"]}
-
-
-============================================================
-LOCKED FINAL SCRIPT
-============================================================
-
-{selected_video["final_script"]}
+{individual_text}
 
 
 ============================================================
@@ -728,112 +723,37 @@ SOURCE:
 
 
 ============================================================
-BOOK-PAGE STORYBOARD INSTRUCTIONS
+FINAL SCRIPT INSTRUCTIONS
 ============================================================
 
-{storyboard_instructions}
+{final_instructions}
 
 
 ============================================================
 CURRENT TASK
 ============================================================
 
-Create ONE production-ready BOOK-PAGE STORYBOARD for:
+Create ONE polished final 60-second script for:
 
 Video ID: {selected_video["video_id"]}
 
 Working Title: {selected_video["title"]}
 
-Use approximately 4–5 master illustrated pages.
+The approved individual video content-plan controls the scope.
 
-Remember the locked visual direction:
+Return only the output required by the Final Script Instructions.
 
-- premium illustrated educational book
-- light warm ivory / soft off-white background
-- subtle paper texture
-- less yellow/sepia than the earlier reference page
-- strong educational illustration
-- selected script ideas written on-page
-- not the full narration
-- selective highlighting
-- consistent visual language across all pages
-- timed zoom/reveal/highlight movements inside each page
-
-Return only the storyboard output required by storyboard_instructions.md.
-
-Do not create image-generation prompts yet.
-Do not rewrite the narration.
 Do not explain your process.
+
+Do not write storyboard directions yet.
+
+Do not write visual-generation prompts yet.
 """
 
     prompt_file.write_text(
         generated_prompt,
         encoding="utf-8"
     )
-
-    # =====================================================
-    # CREATE STORYBOARD OUTPUT FILE
-    # =====================================================
-
-    storyboard_topic_dir = (
-        STORYBOARDS_DIR
-        / subject_slug
-        / f"{topic['number']:03d}_{topic['slug']}"
-    )
-
-    storyboard_topic_dir.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    storyboard_output_file = (
-        storyboard_topic_dir
-        / f"{selected_video['video_id']}_storyboard.md"
-    )
-
-    if not storyboard_output_file.exists():
-
-        storyboard_template = f"""# {selected_video["video_id"]} — STORYBOARD
-
-## Subject
-
-**{subject_name}**
-
-## Topic
-
-**{topic["number"]:03d} — {topic["name"]}**
-
-## Video
-
-**{selected_video["video_id"]} — {selected_video["title"]}**
-
-## Score
-
-**{selected_video["score"]}/120**
-
-## Status
-
-**STORYBOARD PENDING**
-
----
-
-# FINAL STORYBOARD
-
-PASTE THE GENERATED STORYBOARD BELOW THIS LINE.
-
----
-"""
-
-        storyboard_output_file.write_text(
-            storyboard_template,
-            encoding="utf-8"
-        )
-
-        storyboard_file_status = "CREATED"
-
-    else:
-
-        storyboard_file_status = "ALREADY EXISTS"
 
     # =====================================================
     # RESULT
@@ -859,37 +779,38 @@ PASTE THE GENERATED STORYBOARD BELOW THIS LINE.
     )
 
     print()
-    print("Storyboard Prompt:")
+    print("NCERT Summary:")
+    print(
+        ncert_file
+    )
+
+    print()
+    print("Blueprint:")
+    print(
+        blueprint_file
+    )
+
+    print()
+    print("Final Script Prompt:")
     print(
         prompt_file
     )
 
     print()
-    print(
-        f"Storyboard Output File ({storyboard_file_status}):"
-    )
-    print(
-        storyboard_output_file
-    )
-
-    print()
     print("NEXT:")
     print(
-        "1. Open the generated prompt inside "
-        "temp/storyboard_prompts."
+        "1. Open the generated final-script prompt."
     )
     print(
         "2. Copy the entire prompt into ChatGPT."
     )
     print(
-        "3. Paste the returned BOOK-PAGE STORYBOARD into:"
+        "3. Copy the returned FINAL 60-SECOND SCRIPT "
+        "into the selected individual video file."
     )
     print(
-        storyboard_output_file
-    )
-    print(
-        "4. Save the file before moving to "
-        "image-prompt generation."
+        "4. Replace the placeholder beneath "
+        "'# FINAL 60-SECOND SCRIPT'."
     )
 
 

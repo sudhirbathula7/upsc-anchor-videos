@@ -22,7 +22,7 @@ from reportlab.platypus import (
 
 ROOT = Path(__file__).resolve().parent.parent
 
-NCERT_SUMMARIES_DIR = ROOT / "ncert_summaries"
+NCERT_SUMMARIES_DIR = ROOT / "01_ncert_summaries"
 
 
 # ============================================================
@@ -628,7 +628,7 @@ def main():
         print("Expected structure:")
         print()
         print(
-            "ncert_summaries/"
+            "01_ncert_summaries/"
         )
         print(
             "  geography/"

@@ -8,7 +8,7 @@ import re
 
 ROOT = Path(__file__).resolve().parent.parent
 
-STORYBOARDS_DIR = ROOT / "storyboards"
+STORYBOARDS_DIR = ROOT / "04_storyboards"
 
 PROMPTS_DIR = ROOT / "prompts"
 IMAGE_PROMPT_INSTRUCTIONS = (
@@ -20,7 +20,7 @@ IMAGE_PROMPTS_DIR = (
     TEMP_DIR / "image_prompts"
 )
 
-FINAL_IMAGE_PROMPTS_DIR = ROOT / "image_prompts"
+FINAL_IMAGE_PROMPTS_DIR = ROOT / "05_image_prompts"
 
 
 # =========================================================
@@ -165,7 +165,7 @@ def extract_final_storyboard(text):
     )
 
     marker_match = re.search(
-        r"(?im)^\s*#\s*FINAL\s+STORYBOARD\s*$",
+        r"(?im)^\s*(?:\*\*)?\s*#\s*FINAL\s+STORYBOARD\s*(?:\*\*)?\s*$",
         text
     )
 
@@ -196,7 +196,7 @@ def extract_final_storyboard(text):
     if (
         "BOOK-PAGE STORYBOARD" in text.upper()
         and re.search(
-            r"(?im)^##\s*PAGE\s+\d+",
+            r"(?im)^\s*(?:\*\*)?\s*(?:#{1,6}\s*)?PAGE\s+\d+\b",
             text
         )
     ):
@@ -207,7 +207,7 @@ def extract_final_storyboard(text):
 
 def count_master_pages(storyboard):
     pages = re.findall(
-        r"(?im)^##\s*PAGE\s+(\d+)",
+        r"(?im)^\s*(?:\*\*)?\s*(?:#{1,6}\s*)?PAGE\s+(\d+)\b",
         storyboard
     )
 

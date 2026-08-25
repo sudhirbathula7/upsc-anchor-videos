@@ -8,7 +8,7 @@ import re
 
 ROOT = Path(__file__).resolve().parent.parent
 
-VIDEO_SCRIPTS_DIR = ROOT / "video_scripts"
+VIDEO_SCRIPTS_DIR = ROOT / "03_video_scripts"
 
 
 # =========================================================
@@ -64,7 +64,7 @@ def get_topic_plan_files(subject_folder):
     Read only top-level numbered topic plan files.
 
     Example:
-    video_scripts/geography/
+    03_video_scripts/geography/
     019_structure_and_layers_of_the_earth.md
     """
 
@@ -91,7 +91,11 @@ def extract_field(section, label):
     GEO-EARTH-19-07
     """
 
-    pattern = rf"\*\*{re.escape(label)}:\*\*\s*(?:\n)?\s*(.+)"
+    pattern = (
+        rf"(?im)^\s*(?:\*\*)?"
+        rf"{re.escape(label)}:"
+        rf"(?:\*\*)?\s*(?:\n\s*)?(.+?)\s*(?:\*\*)?$"
+    )
     match = re.search(
         pattern,
         section,
@@ -109,6 +113,37 @@ def extract_field(section, label):
     return value
 
 
+def extract_total_score(section):
+    """
+    Extract TOTAL SCORE from common content-plan formats.
+
+    Supported examples:
+
+    **TOTAL SCORE:** 80/120
+    # **TOTAL SCORE: 80/120**
+    ## **TOTAL SCORE: 80/120**
+    TOTAL SCORE: 80/120
+    """
+
+    patterns = [
+        r"\*\*TOTAL SCORE:\*\*\s*(\d+)\s*/\s*120",
+        r"\*\*TOTAL SCORE:\s*(\d+)\s*/\s*120\*\*",
+        r"TOTAL SCORE:\s*(\d+)\s*/\s*120",
+    ]
+
+    for pattern in patterns:
+        match = re.search(
+            pattern,
+            section,
+            flags=re.IGNORECASE
+        )
+
+        if match:
+            return f"{int(match.group(1))}/120"
+
+    return ""
+
+
 def extract_video_sections(plan_text):
     """
     Extract all sections starting with:
@@ -120,8 +155,8 @@ def extract_video_sections(plan_text):
     """
 
     heading_pattern = re.compile(
-        r"^## VIDEO\s+(\d+)\s+[—-]\s+(.+?)\s*$",
-        flags=re.MULTILINE
+        r"(?im)^\s*(?:\*\*)?#{1,6}\s*VIDEO\s+(\d+)"
+        r"(?:\s+[—-]\s+(.+?))?\s*(?:\*\*)?$"
     )
 
     matches = list(
@@ -137,26 +172,41 @@ def extract_video_sections(plan_text):
         if index + 1 < len(matches):
             end = matches[index + 1].start()
         else:
-            final_markers = [
-                "\n# PRODUCTION ORDER",
-                "\n# PRIORITY-A PRODUCTION ORDER",
-                "\n# RESERVE LIST",
-                "\n# COVERAGE CHECK",
-            ]
+            final_heading = re.search(
+                r"(?im)^\s*(?:\*\*)?#{1,6}\s*"
+                r"(?:\d+\.\s*)?"
+                r"(?:PRIORITY-A\s+)?"
+                r"(?:PRODUCTION ORDER|RESERVE LIST|COVERAGE CHECK)"
+                r"\s*(?:\*\*)?$",
+                plan_text[match.end():]
+            )
 
-            possible_ends = []
-
-            for marker in final_markers:
-                pos = plan_text.find(marker, match.end())
-                if pos != -1:
-                    possible_ends.append(pos)
-
-            end = min(possible_ends) if possible_ends else len(plan_text)
+            end = (
+                match.end() + final_heading.start()
+                if final_heading
+                else len(plan_text)
+            )
 
         section = plan_text[start:end].strip()
 
         video_number = int(match.group(1))
-        heading_title = match.group(2).strip()
+
+        heading_title = (
+            match.group(2).strip()
+            if match.group(2)
+            else None
+        )
+
+        working_title = extract_field(
+            section,
+            "Working Title"
+        )
+
+        if working_title:
+            heading_title = working_title
+
+        if not heading_title:
+            heading_title = f"Video {video_number:02d}"
 
         video_id = extract_field(
             section,
@@ -168,9 +218,8 @@ def extract_video_sections(plan_text):
             "Decision"
         )
 
-        total_score = extract_field(
-            section,
-            "TOTAL SCORE"
+        total_score = extract_total_score(
+            section
         )
 
         priority = extract_field(
@@ -253,7 +302,7 @@ def create_video_file(
 
     reserve_suffix = (
         "_RESERVE"
-        if score < 100
+        if score < 80
         else ""
     )
 
@@ -509,11 +558,11 @@ def main():
     )
 
     # CURRENT PRODUCTION CUTOFF:
-    # 100/120 OR ABOVE = PRODUCE
-    # BELOW 100/120 = RESERVE
+    # 80/120 OR ABOVE = PRODUCE
+    # BELOW 80/120 = RESERVE
     for video in videos:
         score = score_value(video)
-        video["decision"] = "PRODUCE" if score >= 100 else "RESERVE"
+        video["decision"] = "PRODUCE" if score >= 80 else "RESERVE"
 
     videos.sort(
         key=score_value,
@@ -531,9 +580,9 @@ def main():
         )
         print()
         print("Expected headings such as:")
-        print(
-            "## VIDEO 01 — Working Title"
-        )
+        print("## VIDEO 01")
+        print("or:")
+        print("## VIDEO 01 — Working Title")
         return
 
     # =====================================================
@@ -578,8 +627,8 @@ def main():
     print()
     print("CREATE")
     print()
-    print("1. PRODUCE videos only (100/120 or above)")
-    print("2. All videos, including RESERVE (below 100/120)")
+    print("1. PRODUCE videos only (80/120 or above)")
+    print("2. All videos, including RESERVE (below 80/120)")
     print("3. One selected video only")
 
     choice = input(
@@ -712,7 +761,7 @@ def main():
     print("Example structure:")
     print()
     print(
-        f"video_scripts/{subject_folder.name}/"
+        f"03_video_scripts/{subject_folder.name}/"
     )
     print(
         f"├── {topic['file'].name}"
