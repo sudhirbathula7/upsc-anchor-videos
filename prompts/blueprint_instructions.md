@@ -1,471 +1,477 @@
-from pathlib import Path
-import re
+UPSC ANCHOR — MASTER BLUEPRINT INSTRUCTIONS
 
+PURPOSE
 
-# =========================================================
-# PATHS
-# =========================================================
+The Master Knowledge Blueprint is the permanent UPSC knowledge source for one selected production topic.
 
-ROOT = Path(__file__).resolve().parent.parent
+The blueprint exists to support:
 
-SYLLABUS_DIR = ROOT / "syllabus"
-BLUEPRINTS_DIR = ROOT / "blueprints"
-TEMP_DIR = ROOT / "temp"
-PROMPTS_DIR = ROOT / "prompts"
+video planning;
 
-BLUEPRINT_INSTRUCTIONS = PROMPTS_DIR / "blueprint_instructions.md"
+script generation;
 
+Prelims revision;
 
-# =========================================================
-# HELPERS
-# =========================================================
+Mains GS-I / GS-II / GS-III relevance where applicable;
 
-def slugify(text):
-    """
-    Convert a topic name into a clean filename.
+current-affairs integration;
 
-    Example:
-    Mineral-based Industries
-    ->
-    mineral_based_industries
-    """
+storyboard and visual planning.
 
-    text = text.lower().strip()
+The goal is NOT maximum length.
 
-    # Replace special dash characters with normal spaces
-    text = text.replace("–", " ")
-    text = text.replace("—", " ")
+The goal is:
 
-    # Remove unwanted characters
-    text = re.sub(r"[^\w\s-]", "", text)
+maximum useful UPSC coverage with minimum repetition and minimum unnecessary storage.
 
-    # Convert spaces/hyphens into underscores
-    text = re.sub(r"[\s-]+", "_", text)
+1. PRODUCTION TYPE CONTROLS DEPTH
 
-    return text.strip("_")
+The Python task will provide one of these production types:
 
+SERIES
 
-def get_subject_files():
-    """
-    Get all subject .md files from syllabus/
-    """
+SINGLE
 
-    if not SYLLABUS_DIR.exists():
-        return []
+MERGE
 
-    return sorted(SYLLABUS_DIR.glob("*.md"))
+BUNDLE
 
+The production type determines the expected blueprint depth.
 
-def extract_topics(file_path):
-    """
-    Extract numbered topics from the syllabus file.
+SERIES
 
-    Example syllabus lines:
+Approximate target: 3000 words
 
-    293. Agro-based Industries
-    294. Mineral-based Industries
-    295. Chemical-based Industries
+Flexible range: 2700–3300 words
 
-    Returns:
+Purpose:
 
-    [
-        {
-            "number": 293,
-            "name": "Agro-based Industries"
-        },
-        {
-            "number": 294,
-            "name": "Mineral-based Industries"
-        }
-    ]
+A substantial topic that can genuinely support multiple distinct UPSC short videos.
 
-    Headings such as:
+Include enough breadth and depth to identify independent teachable questions.
 
-    # ECONOMIC GEOGRAPHY
-    ## 26. SECONDARY ACTIVITIES
+Do NOT split one concept into artificial subtopics merely to create more videos.
 
-    are ignored.
-    """
+SINGLE
 
-    topics = []
+Approximate target: 1500 words
 
-    text = file_path.read_text(encoding="utf-8")
+Flexible range: 1350–1650 words
 
-    for line in text.splitlines():
+Purpose:
 
-        line = line.strip()
+A focused topic intended to become one strong standalone short.
 
-        # Match ONLY lines beginning directly with:
-        # number + period + topic
-        #
-        # Example:
-        # 294. Mineral-based Industries
+Cover the concept completely enough for one excellent video.
 
-        match = re.match(r"^(\d+)\.\s+(.+)$", line)
+Do NOT create artificial extra dimensions simply because the blueprint format contains several sections.
 
-        if match:
+MERGE
 
-            topic_number = int(match.group(1))
-            topic_name = match.group(2).strip()
+Approximate target: 1000 words
 
-            if topic_name:
+Flexible range: 900–1100 words
 
-                topics.append(
-                    {
-                        "number": topic_number,
-                        "name": topic_name
-                    }
-                )
+Purpose:
 
-    return topics
+A useful concept that will normally be incorporated into a stronger related topic.
 
+Capture:
 
-# =========================================================
-# MAIN
-# =========================================================
+the essential concept;
 
-def main():
+its necessary mechanism or relationship;
 
-    print("\n" + "=" * 60)
-    print("        UPSC ANCHOR — CREATE BLUEPRINT")
-    print("=" * 60)
+key UPSC facts/traps;
 
-    # =====================================================
-    # SUBJECT SELECTION
-    # =====================================================
+where it connects with broader topics;
 
-    subject_files = get_subject_files()
+useful visual material.
 
-    if not subject_files:
+Do NOT write it as though it deserves an independent multi-video treatment.
 
-        print("\nERROR: No subject files found in:")
-        print(SYLLABUS_DIR)
+BUNDLE
 
-        return
+Approximate target: 500 words
 
-    print("\nSUBJECTS\n")
+Flexible range: 450–550 words
 
-    for i, file in enumerate(subject_files, start=1):
+Purpose:
 
-        subject_display_name = (
-            file.stem
-            .replace("_", " ")
-            .replace("-", " ")
-            .title()
-        )
+A small but syllabus-useful concept intended for a coherent miscellaneous/revision video.
 
-        print(f"{i}. {subject_display_name}")
+Be extremely concise.
 
-    try:
+For BUNDLE topics:
 
-        subject_choice = int(
-            input("\nEnter subject number: ")
-        )
+use compact bullets wherever possible;
 
-    except ValueError:
+avoid long prose;
 
-        print("\nERROR: Enter a valid number.")
-        return
+avoid extended background;
 
-    if (
-        subject_choice < 1
-        or subject_choice > len(subject_files)
-    ):
+avoid numerous examples;
 
-        print("\nERROR: Invalid subject number.")
-        return
+avoid tangential UPSC extensions;
 
-    subject_file = subject_files[subject_choice - 1]
+avoid repeating definitions in exam sections;
 
-    subject_name = (
-        subject_file.stem
-        .replace("_", " ")
-        .replace("-", " ")
-        .title()
-    )
+do not force the output toward 500 words when the useful content is already complete.
 
-    subject_slug = slugify(subject_name)
+Pulling unnecessary words from a small BUNDLE topic is considered waste, not depth.
 
-    # =====================================================
-    # EXTRACT TOPICS
-    # =====================================================
+2. WORD COUNTS ARE FLEXIBLE — NEVER PAD
 
-    topics = extract_topics(subject_file)
+The word range is guidance.
 
-    if not topics:
+It is NOT a quota.
 
-        print(
-            f"\nERROR: No numbered topics found in "
-            f"{subject_file}"
-        )
+If the useful content is fully covered before the lower end of the range, stop.
 
-        print("\nExpected format:")
-        print("1. Topic Name")
-        print("2. Another Topic")
+Never add filler simply to reach a number.
 
-        return
+Never add:
 
-    # =====================================================
-    # DISPLAY TOPICS
-    # =====================================================
+repeated explanations;
 
-    print(f"\n{subject_name.upper()} TOPICS")
-    print("-" * 60)
+decorative prose;
 
-    for topic in topics:
+low-value examples;
 
-        print(
-            f"{topic['number']}. "
-            f"{topic['name']}"
-        )
+generic introductions;
 
-    # =====================================================
-    # TOPIC SELECTION
-    # =====================================================
+tangential current affairs;
 
-    try:
+duplicate fact lists;
 
-        selected_number = int(
-            input("\nEnter topic number: ")
-        )
+duplicate summaries;
 
-    except ValueError:
+artificial subtopics.
 
-        print("\nERROR: Enter a valid number.")
-        return
+Conciseness is preferred to padding.
 
-    # Find topic using ACTUAL syllabus number
+3. TOPIC FOCUS
 
-    selected_topic = None
+Stay tightly focused on the selected production topic.
 
-    for topic in topics:
+Every point must belong directly to:
 
-        if topic["number"] == selected_number:
+the selected topic; or
 
-            selected_topic = topic
-            break
+a necessary subtopic required to understand it.
 
-    if selected_topic is None:
+Do not branch into loosely related material merely because it is interesting.
 
-        print(
-            f"\nERROR: Topic number "
-            f"{selected_number} was not found."
-        )
+Include extensions only when they materially improve UPSC Prelims or Mains GS understanding.
 
-        return
+Merge overlapping ideas.
 
-    topic_number = selected_topic["number"]
-    topic_name = selected_topic["name"]
+Remove tangential material.
 
-    topic_slug = slugify(topic_name)
+4. STRICT NON-REPETITION PRINCIPLE
 
-    # Topic number is permanently attached
-    # to the repository filename.
+ONE CONCEPT = ONE PRIMARY HOME
 
-    numbered_topic_slug = (
-        f"{topic_number:03d}_{topic_slug}"
-    )
+Every:
 
-    # =====================================================
-    # CHECK BLUEPRINT INSTRUCTIONS
-    # =====================================================
+concept;
 
-    if not BLUEPRINT_INSTRUCTIONS.exists():
+definition;
 
-        print("\nERROR: Blueprint instructions not found.")
+mechanism;
 
-        print("\nExpected location:")
-        print(BLUEPRINT_INSTRUCTIONS)
+fact;
 
-        return
+example;
 
-    instructions = BLUEPRINT_INSTRUCTIONS.read_text(
-        encoding="utf-8"
-    )
+comparison;
 
-    # =====================================================
-    # CREATE BLUEPRINT DIRECTORY
-    # =====================================================
+application;
 
-    subject_blueprint_dir = (
-        BLUEPRINTS_DIR / subject_slug
-    )
+subtopic
 
-    subject_blueprint_dir.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+must have one primary location in the blueprint.
 
-    # =====================================================
-    # CREATE BLUEPRINT REPOSITORY FILE
-    # =====================================================
+Once something has been adequately explained:
 
-    blueprint_file = (
-        subject_blueprint_dir
-        / f"{numbered_topic_slug}.md"
-    )
+DO NOT EXPLAIN IT AGAIN.
 
-    if not blueprint_file.exists():
+Later sections may briefly reference the idea only when they add genuinely new exam, current-affairs, visual or memory utility.
 
-        blueprint_content = f"""# MASTER KNOWLEDGE BLUEPRINT
+Sections 5–9 are NOT permission to reteach Sections 1–4.
 
-## Subject
-{subject_name}
+5. FIXED BLUEPRINT STRUCTURE
 
-## Topic Number
-{topic_number}
+Use exactly these 9 top-level sections.
 
-## Topic
-{topic_name}
+Do not create additional top-level sections.
 
----
+The amount written inside each section must adapt to the production type.
 
-PASTE THE FINAL GENERATED BLUEPRINT BELOW THIS LINE.
+For a small SINGLE, MERGE or BUNDLE topic, a section may contain only a few concise bullets.
 
----
+1. CORE IDEA
 
-"""
+Give the shortest useful orientation.
 
-        blueprint_file.write_text(
-            blueprint_content,
-            encoding="utf-8"
-        )
+Include:
 
-        blueprint_status = "CREATED"
+what the topic is;
 
-    else:
+why it matters;
 
-        blueprint_status = "ALREADY EXISTS"
+its central relationship or idea.
 
-    # =====================================================
-    # CREATE TEMP DIRECTORY
-    # =====================================================
+Do not explain the full mechanism here if it belongs in Section 3.
 
-    blueprint_prompt_dir = TEMP_DIR / "blueprint_prompts"
+For BUNDLE topics, this may be only 2–4 sentences.
 
-    blueprint_prompt_dir.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+2. ESSENTIAL CONCEPTS
 
-    # =====================================================
-    # CREATE TEMP BLUEPRINT PROMPT
-    # =====================================================
+Include only the foundational definitions, components, classifications or distinctions necessary to understand the topic.
 
-    prompt_file = (
-        blueprint_prompt_dir
-        / f"{numbered_topic_slug}_blueprint_prompt.txt"
-    )
+Explain each concept once.
 
-    generated_prompt = f"""# UPSC ANCHOR — BLUEPRINT GENERATION TASK
+Do not redefine these concepts later.
 
-SUBJECT: {subject_name}
+For small topics, use concise bullets.
 
-TOPIC NUMBER: {topic_number}
+3. MECHANISM / CAUSAL CHAIN
 
-TOPIC: {topic_name}
+Explain the main process, sequence, system or cause-effect relationship when one exists.
 
+If no major mechanism is central to the topic, keep this section very short and explain only the key relationship.
 
-============================================================
-BLUEPRINT INSTRUCTIONS
-============================================================
+Do not invent a mechanism merely to fill the section.
 
-{instructions}
+Do not reproduce the same chain elsewhere.
 
+4. HIGH-VALUE SUBTOPICS / APPLICATIONS
 
-============================================================
-CURRENT TASK
-============================================================
+Include only genuinely important:
 
-Subject: {subject_name}
+subtopics;
 
-Topic Number: {topic_number}
+consequences;
 
-Topic: {topic_name}
+evidence;
 
+applications;
 
-Create the complete MASTER KNOWLEDGE BLUEPRINT
-for this topic.
+examples;
 
-The blueprint must follow the Blueprint Instructions above.
+directly relevant extensions.
 
-Cover the topic completely enough to act as the permanent
-knowledge repository for future UPSC Anchor content production.
+Each subtopic gets one primary explanation.
 
-Do not artificially expand the topic.
+SERIES topics may have several substantial subtopics.
 
-Do not create filler simply to increase the amount of content.
+SINGLE topics should include only the few needed for one video.
 
-Prioritise:
+MERGE and BUNDLE topics should remain highly selective.
 
-- conceptual clarity
-- UPSC relevance
-- factual accuracy
-- mechanisms and cause-effect relationships
-- important comparisons
-- misconceptions
-- memory opportunities
-- visual opportunities
-- Prelims usefulness
-- Mains usefulness
+5. UPSC TRAPS & DISTINCTIONS
 
+Include only useful:
 
-Return only the final blueprint.
+misconceptions;
+
+confusing pairs;
+
+statement traps;
+
+conceptual distinctions.
+
+Keep corrections concise.
+
+Do not re-explain full concepts from earlier sections.
+
+6. PRELIMS FACT BANK
+
+Include crisp, examinable information.
+
+Prefer:
+
+one-line facts;
+
+statement-testing points;
+
+important classifications;
+
+important locations/relationships;
+
+factual distinctions.
+
+Do not write explanatory paragraphs.
+
+Do not repeat the entire topic.
+
+For BUNDLE topics, this section may contain only 2–5 bullets.
+
+7. MAINS ANALYTICAL ANGLES
+
+Include only genuine Mains GS-I / GS-II / GS-III analytical utility.
+
+Do not force a Mains angle where the topic has little or none.
+
+Where useful, identify:
+
+analytical linkages;
+
+significance;
+
+consequences;
+
+spatial relationships;
+
+development/environment/disaster/governance implications.
+
+Do not write model answers.
+
+Do not reteach earlier material.
+
+For topics with little Mains value, keep this section extremely short.
+
+8. CURRENT-AFFAIRS LINKAGE OPPORTUNITIES
+
+Include only meaningful recurring or plausible current-affairs entry points.
+
+Current affairs is an application layer, not the foundation of the blueprint.
+
+Do not invent events.
+
+Do not turn this section into a current-affairs article.
+
+If the topic has weak current-affairs connectivity, say so briefly rather than manufacturing links.
+
+9. VISUAL & MEMORY OPPORTUNITIES
+
+Include only production-useful ideas such as:
+
+diagrams;
+
+maps;
+
+timelines;
+
+process flows;
+
+comparisons;
+
+cross-sections;
+
+simple memory anchors.
+
+Describe WHAT should be visualized and WHY it helps.
+
+Do not reteach the topic.
+
+For BUNDLE topics, one strong visual and one memory cue may be sufficient.
+
+6. KNOWLEDGE LAYER VS UTILITY LAYER
+
+Sections 1–4 = KNOWLEDGE LAYER
+
+These sections contain the actual teaching/explanation.
+
+Sections 5–9 = UTILITY LAYER
+
+These sections convert the knowledge into:
+
+UPSC traps;
+
+Prelims revision;
+
+Mains analytical use;
+
+current-affairs connections;
+
+visual/memory opportunities.
+
+The utility layer must NOT become a second copy of the knowledge layer.
+
+7. DO NOT CREATE
+
+Do not create separate sections for:
+
+Essential Takeaway;
+
+Summary;
+
+Conclusion;
+
+Key Takeaways;
+
+Revision Summary;
+
+Question Bank;
+
+Model Answers.
+
+Do not summarize the whole blueprint again at the end.
+
+8. CATEGORY-SPECIFIC QUALITY TEST
+
+Before returning the blueprint, silently ask:
+
+SERIES
+
+Are there genuinely multiple independent teachable ideas?
+
+Is each concept explained only once?
+
+Is the blueprint broad enough for several videos without manufacturing repetition?
+
+SINGLE
+
+Is everything needed for one strong short present?
+
+Have unnecessary side branches been removed?
+
+Am I accidentally creating multiple videos worth of filler?
+
+MERGE
+
+Is the concept preserved clearly enough to integrate into a stronger parent topic?
+
+Have I avoided treating it like an independent series?
+
+Are linkages clearer than tangential expansion?
+
+BUNDLE
+
+Is every sentence necessary?
+
+Could any paragraph become one bullet?
+
+Did I avoid stretching a small concept?
+
+Could the topic support its portion of a bundle using only 1–2 images?
+
+9. FINAL SILENT CHECK
+
+Before returning:
+
+Confirm the production type supplied in the task.
+
+Respect its approximate word range without padding.
+
+Remove duplicated ideas.
+
+Merge overlapping points.
+
+Keep every concept in its single best location.
+
+Remove tangential material.
+
+Ensure Sections 5–9 add utility instead of repetition.
+
+Ensure there are exactly 9 top-level sections.
+
+Ensure there is no takeaway, summary or conclusion.
+
+For BUNDLE and MERGE topics, aggressively remove unnecessary expansion.
+
+Return only the completed Master Knowledge Blueprint.
 
 Do not explain your process.
-"""
-
-    prompt_file.write_text(
-        generated_prompt,
-        encoding="utf-8"
-    )
-
-    # =====================================================
-    # RESULT
-    # =====================================================
-
-    print("\n" + "=" * 60)
-    print("READY")
-    print("=" * 60)
-
-    print(f"\nSubject      : {subject_name}")
-    print(f"Topic Number : {topic_number}")
-    print(f"Topic        : {topic_name}")
-
-    print(
-        f"\nBlueprint [{blueprint_status}]:"
-    )
-
-    print(blueprint_file)
-
-    print("\nTemporary Prompt:")
-    print(prompt_file)
-
-    print("\nNEXT:")
-
-    print(
-        "1. Open the generated blueprint prompt "
-        "inside temp/blueprint_prompts."
-    )
-
-    print(
-        "2. Copy the entire prompt into ChatGPT."
-    )
-
-    print(
-        "3. Generate the master knowledge blueprint."
-    )
-
-    print(
-        "4. Paste the final output into:"
-    )
-
-    print(blueprint_file)
-
-
-# =========================================================
-# RUN
-# =========================================================
-
-if __name__ == "__main__":
-    main()
