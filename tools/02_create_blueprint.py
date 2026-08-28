@@ -2,13 +2,9 @@ from pathlib import Path
 import re
 
 
-# =========================================================
-# PATHS
-# =========================================================
-
 ROOT = Path(__file__).resolve().parent.parent
 
-SYLLABUS_DIR = ROOT / "syllabus"
+NCERT_SUMMARIES_DIR = ROOT / "01_ncert_summaries"
 BLUEPRINTS_DIR = ROOT / "02_blueprints"
 TEMP_DIR = ROOT / "temp"
 PROMPTS_DIR = ROOT / "prompts"
@@ -16,337 +12,172 @@ PROMPTS_DIR = ROOT / "prompts"
 BLUEPRINT_INSTRUCTIONS = PROMPTS_DIR / "blueprint_instructions.md"
 
 
-# =========================================================
-# PRODUCTION PROFILES
-# =========================================================
-
-PRODUCTION_PROFILES = {
-    "SERIES": {
-        "target": 3000,
-        "min_words": 2700,
-        "max_words": 3300,
-        "purpose": (
-            "A substantial topic capable of supporting multiple "
-            "genuinely distinct UPSC short videos."
-        ),
-        "depth_rule": (
-            "Develop the topic comprehensively enough to support "
-            "multiple independent video questions, but do not repeat "
-            "the same concept across sections."
-        ),
-    },
-    "SINGLE": {
-        "target": 1500,
-        "min_words": 1350,
-        "max_words": 1650,
-        "purpose": (
-            "A focused topic intended to become one strong standalone "
-            "UPSC short video."
-        ),
-        "depth_rule": (
-            "Cover only what is needed to understand and produce one "
-            "excellent video. Do not create artificial subtopics merely "
-            "to increase depth or length."
-        ),
-    },
-    "MERGE": {
-        "target": 1000,
-        "min_words": 900,
-        "max_words": 1100,
-        "purpose": (
-            "A useful concept that will normally be taught inside a "
-            "stronger related topic or series."
-        ),
-        "depth_rule": (
-            "Preserve the concept's essential UPSC value and its likely "
-            "linkages, but do not expand it as though it were an "
-            "independent full video topic."
-        ),
-    },
-    "BUNDLE": {
-        "target": 500,
-        "min_words": 450,
-        "max_words": 550,
-        "purpose": (
-            "A small syllabus-useful concept intended for a coherent "
-            "miscellaneous/revision bundle."
-        ),
-        "depth_rule": (
-            "Be extremely concise. Capture only the indispensable "
-            "concept, exam facts, traps and visual cue. Do not pull in "
-            "extra background, examples or tangential material merely "
-            "to fill words."
-        ),
-    },
-    "STANDARD": {
-        "target": 1500,
-        "min_words": 1350,
-        "max_words": 1650,
-        "purpose": (
-            "A topic from a syllabus file that does not yet contain "
-            "production-category headings."
-        ),
-        "depth_rule": (
-            "Use a compact standard blueprint until this subject receives "
-            "its own production architecture."
-        ),
-    },
-}
-
-
-# =========================================================
-# HELPERS
-# =========================================================
-
 def slugify(text):
-    """
-    Convert a topic name into a clean filename.
-    """
-
     text = text.lower().strip()
     text = text.replace("–", " ")
     text = text.replace("—", " ")
     text = re.sub(r"[^\w\s-]", "", text)
     text = re.sub(r"[\s-]+", "_", text)
-
     return text.strip("_")
 
 
-def get_subject_files():
-    """
-    Get all subject .md files from syllabus/.
-    """
-
-    if not SYLLABUS_DIR.exists():
+def get_subjects():
+    if not NCERT_SUMMARIES_DIR.exists():
         return []
 
-    return sorted(SYLLABUS_DIR.glob("*.md"))
-
-
-def detect_production_heading(line):
-    """
-    Detect production architecture headings such as:
-
-    # SERIES — MULTI-VIDEO TOPICS
-    # SINGLE — ONE-VIDEO TOPICS
-    # MERGE — COVER INSIDE RELATED TOPICS
-    # BUNDLE — MISCELLANEOUS / REVISION VIDEOS
-    """
-
-    cleaned = line.strip().upper()
-
-    if cleaned.startswith("# SERIES"):
-        return "SERIES"
-
-    if cleaned.startswith("# SINGLE"):
-        return "SINGLE"
-
-    if cleaned.startswith("# MERGE"):
-        return "MERGE"
-
-    if cleaned.startswith("# BUNDLE"):
-        return "BUNDLE"
-
-    return None
-
-
-def extract_topics(file_path):
-    """
-    Extract numbered topics and automatically attach the production
-    category defined by the most recent architecture heading.
-
-    Example:
-
-    # SERIES — MULTI-VIDEO TOPICS
-    1. Plate Tectonics
-
-    # SINGLE — ONE-VIDEO TOPICS
-    94. Earth's Magnetic Field and Geodynamo
-
-    Returns:
-
-    [
-        {
-            "number": 1,
-            "name": "Plate Tectonics",
-            "production_type": "SERIES"
-        },
-        ...
-    ]
-
-    For older subject files without production headings, topics receive
-    production_type = STANDARD.
-    """
-
-    topics = []
-    current_type = "STANDARD"
-
-    text = file_path.read_text(encoding="utf-8")
-
-    for raw_line in text.splitlines():
-
-        line = raw_line.strip()
-
-        detected_type = detect_production_heading(line)
-
-        if detected_type:
-            current_type = detected_type
-            continue
-
-        match = re.match(r"^(\d+)\.\s+(.+)$", line)
-
-        if not match:
-            continue
-
-        topic_number = int(match.group(1))
-        topic_name = match.group(2).strip()
-
-        if not topic_name:
-            continue
-
-        topics.append(
-            {
-                "number": topic_number,
-                "name": topic_name,
-                "production_type": current_type,
-            }
-        )
-
-    return topics
-
-
-def profile_for(production_type):
-    """
-    Return the blueprint length/depth profile for the topic.
-    """
-
-    return PRODUCTION_PROFILES.get(
-        production_type,
-        PRODUCTION_PROFILES["STANDARD"]
+    return sorted(
+        folder
+        for folder in NCERT_SUMMARIES_DIR.iterdir()
+        if folder.is_dir() and (folder / "md").is_dir()
     )
 
 
-# =========================================================
-# MAIN
-# =========================================================
+def extract_topic_from_filename(file_path):
+    match = re.match(r"^(\d+)_(.+)\.md$", file_path.name, re.IGNORECASE)
+
+    if not match:
+        return None
+
+    topic_number = int(match.group(1))
+    text = file_path.read_text(encoding="utf-8")
+
+    topic_name = None
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if line.startswith("# "):
+            topic_name = line[2:].strip()
+            break
+
+    if not topic_name:
+        topic_name = (
+            match.group(2)
+            .replace("_", " ")
+            .replace("-", " ")
+            .strip()
+            .title()
+        )
+
+    return {
+        "number": topic_number,
+        "name": topic_name,
+        "file": file_path,
+    }
+
+
+def get_topics(subject_folder):
+    md_dir = subject_folder / "md"
+    topics = []
+
+    for file_path in sorted(md_dir.glob("*.md")):
+        topic = extract_topic_from_filename(file_path)
+        if topic:
+            topics.append(topic)
+
+    topics.sort(key=lambda item: item["number"])
+    return topics
+
+
+def has_completed_blueprint(blueprint_file):
+    if not blueprint_file.exists():
+        return False
+
+    text = blueprint_file.read_text(encoding="utf-8")
+    marker = "PASTE THE FINAL GENERATED BLUEPRINT BELOW THIS LINE."
+
+    if marker not in text:
+        return len(text.strip()) > 300
+
+    after = text.split(marker, 1)[1]
+    after = after.replace("---", "").strip()
+
+    return len(after) > 250
+
 
 def main():
 
-    print("\n" + "=" * 68)
-    print("        UPSC ANCHOR — CREATE ADAPTIVE BLUEPRINT")
-    print("=" * 68)
+    print("\n" + "=" * 72)
+    print("       UPSC ANCHOR — CREATE NCERT VIDEO BLUEPRINT")
+    print("=" * 72)
 
-    # =====================================================
-    # SUBJECT SELECTION
-    # =====================================================
+    if not BLUEPRINT_INSTRUCTIONS.exists():
+        print("\nERROR: blueprint_instructions.md not found.")
+        print("\nExpected location:")
+        print(BLUEPRINT_INSTRUCTIONS)
+        return
 
-    subject_files = get_subject_files()
+    instructions = BLUEPRINT_INSTRUCTIONS.read_text(
+        encoding="utf-8"
+    ).strip()
 
-    if not subject_files:
+    subjects = get_subjects()
 
-        print("\nERROR: No subject files found in:")
-        print(SYLLABUS_DIR)
+    if not subjects:
+        print("\nERROR: No NCERT subject folders found.")
+        print("\nExpected structure:")
+        print(NCERT_SUMMARIES_DIR / "geography" / "md")
         return
 
     print("\nSUBJECTS\n")
 
-    for i, file in enumerate(subject_files, start=1):
-
-        subject_display_name = (
-            file.stem
+    for i, subject_folder in enumerate(subjects, start=1):
+        display_name = (
+            subject_folder.name
             .replace("_", " ")
             .replace("-", " ")
             .title()
         )
-
-        print(f"{i}. {subject_display_name}")
+        print(f"{i}. {display_name}")
 
     try:
-
-        subject_choice = int(
-            input("\nEnter subject number: ")
-        )
-
+        subject_choice = int(input("\nEnter subject number: "))
     except ValueError:
-
         print("\nERROR: Enter a valid number.")
         return
 
-    if not 1 <= subject_choice <= len(subject_files):
-
+    if not 1 <= subject_choice <= len(subjects):
         print("\nERROR: Invalid subject number.")
         return
 
-    subject_file = subject_files[subject_choice - 1]
-
+    subject_folder = subjects[subject_choice - 1]
+    subject_slug = subject_folder.name
     subject_name = (
-        subject_file.stem
+        subject_slug
         .replace("_", " ")
         .replace("-", " ")
         .title()
     )
 
-    subject_slug = slugify(subject_name)
-
-    # =====================================================
-    # EXTRACT TOPICS + PRODUCTION TYPE
-    # =====================================================
-
-    topics = extract_topics(subject_file)
+    topics = get_topics(subject_folder)
 
     if not topics:
-
-        print(
-            f"\nERROR: No numbered topics found in "
-            f"{subject_file}"
-        )
-
-        print("\nExpected format:")
-        print("# SERIES — MULTI-VIDEO TOPICS")
-        print("1. Topic Name")
-        print()
-        print("# SINGLE — ONE-VIDEO TOPICS")
-        print("2. Another Topic")
-
+        print("\nERROR: No numbered Markdown summaries found in:")
+        print(subject_folder / "md")
         return
 
-    # =====================================================
-    # DISPLAY TOPICS
-    # =====================================================
+    print(f"\n{subject_name.upper()} — NCERT MASTER TOPICS")
+    print("-" * 72)
 
-    print(f"\n{subject_name.upper()} TOPICS")
-    print("-" * 68)
-
-    last_type = None
+    subject_blueprint_dir = BLUEPRINTS_DIR / subject_slug
+    md_dir = subject_blueprint_dir / "md"
 
     for topic in topics:
+        topic_slug = slugify(topic["name"])
+        blueprint_file = (
+            md_dir / f"{topic['number']:03d}_{topic_slug}.md"
+        )
 
-        if topic["production_type"] != last_type:
-
-            print()
-            print(
-                f"[{topic['production_type']}]"
-            )
-
-            last_type = topic["production_type"]
+        status = "  [DONE]" if has_completed_blueprint(blueprint_file) else ""
 
         print(
-            f"{topic['number']}. "
+            f"{topic['number']:03d}. "
             f"{topic['name']}"
+            f"{status}"
         )
-
-    # =====================================================
-    # TOPIC SELECTION
-    # =====================================================
 
     try:
-
-        selected_number = int(
-            input("\nEnter topic number: ")
-        )
-
+        selected_number = int(input("\nEnter topic number: "))
     except ValueError:
-
         print("\nERROR: Enter a valid number.")
         return
 
@@ -360,95 +191,48 @@ def main():
     )
 
     if selected_topic is None:
-
-        print(
-            f"\nERROR: Topic number "
-            f"{selected_number} was not found."
-        )
-
+        print(f"\nERROR: Topic {selected_number} was not found.")
         return
 
     topic_number = selected_topic["number"]
     topic_name = selected_topic["name"]
-    production_type = selected_topic["production_type"]
-
-    profile = profile_for(production_type)
+    summary_file = selected_topic["file"]
 
     topic_slug = slugify(topic_name)
+    numbered_topic_slug = f"{topic_number:03d}_{topic_slug}"
 
-    numbered_topic_slug = (
-        f"{topic_number:03d}_{topic_slug}"
-    )
+    summary_text = summary_file.read_text(
+        encoding="utf-8"
+    ).strip()
 
-    # =====================================================
-    # CHECK BLUEPRINT INSTRUCTIONS
-    # =====================================================
-
-    if not BLUEPRINT_INSTRUCTIONS.exists():
-
-        print("\nERROR: Blueprint instructions not found.")
-        print("\nExpected location:")
-        print(BLUEPRINT_INSTRUCTIONS)
+    if len(summary_text) < 100:
+        print("\nERROR: Selected NCERT summary appears empty.")
+        print(summary_file)
         return
 
-    instructions = BLUEPRINT_INSTRUCTIONS.read_text(
-        encoding="utf-8"
-    )
+    pdf_dir = subject_blueprint_dir / "pdf"
 
-    # =====================================================
-    # CREATE BLUEPRINT DIRECTORY
-    # =====================================================
-
-    subject_blueprint_dir = (
-        BLUEPRINTS_DIR / subject_slug
-    )
-
-    md_dir = (
-        subject_blueprint_dir / "md"
-    )
-
-    pdf_dir = (
-        subject_blueprint_dir / "pdf"
-    )
-
-    md_dir.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    pdf_dir.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    # =====================================================
-    # CREATE BLUEPRINT REPOSITORY FILE
-    # =====================================================
+    md_dir.mkdir(parents=True, exist_ok=True)
+    pdf_dir.mkdir(parents=True, exist_ok=True)
 
     blueprint_file = (
-        md_dir
-        / f"{numbered_topic_slug}.md"
+        md_dir / f"{numbered_topic_slug}.md"
     )
 
     if not blueprint_file.exists():
-
-        blueprint_content = f"""# MASTER KNOWLEDGE BLUEPRINT
+        blueprint_content = f"""# MASTER VIDEO BLUEPRINT
 
 ## Subject
 {subject_name}
 
 ## Topic Number
-{topic_number}
+{topic_number:03d}
 
 ## Topic
 {topic_name}
 
-## Production Type
-{production_type}
-
-## Blueprint Length
-Target: approximately {profile["target"]} words
-Flexible range: approximately {profile["min_words"]}–{profile["max_words"]} words
+## Source Summary
+{summary_file.name}
 
 ---
 
@@ -464,50 +248,61 @@ PASTE THE FINAL GENERATED BLUEPRINT BELOW THIS LINE.
         )
 
         blueprint_status = "CREATED"
-
     else:
-
         blueprint_status = "ALREADY EXISTS"
 
-    # =====================================================
-    # CREATE TEMP DIRECTORY
-    # =====================================================
-
-    blueprint_prompt_dir = (
-        TEMP_DIR / "blueprint_prompts"
-    )
-
-    blueprint_prompt_dir.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    # =====================================================
-    # CREATE TEMP BLUEPRINT PROMPT
-    # =====================================================
+    blueprint_prompt_dir = TEMP_DIR / "blueprint_prompts"
+    blueprint_prompt_dir.mkdir(parents=True, exist_ok=True)
 
     prompt_file = (
         blueprint_prompt_dir
         / f"{numbered_topic_slug}_blueprint_prompt.txt"
     )
 
-    generated_prompt = f"""# UPSC ANCHOR — BLUEPRINT GENERATION TASK
+    generated_prompt = f"""# UPSC ANCHOR — NCERT VIDEO BLUEPRINT TASK
 
 SUBJECT: {subject_name}
-TOPIC NUMBER: {topic_number}
+TOPIC NUMBER: {topic_number:03d}
 TOPIC: {topic_name}
 
-PRODUCTION TYPE: {production_type}
+============================================================
+ABSOLUTE SOURCE RULE
+============================================================
 
-BLUEPRINT TARGET: approximately {profile["target"]} words
-FLEXIBLE RANGE: approximately {profile["min_words"]}–{profile["max_words"]} words
+The NCERT MASTER SUMMARY included below controls WHAT may become
+a video topic.
 
-PRODUCTION PURPOSE:
-{profile["purpose"]}
+Do NOT propose any video whose central idea is not present in
+that summary.
 
-DEPTH RULE:
-{profile["depth_rule"]}
+Do NOT add a related topic merely because it is useful for UPSC,
+commonly taught, interesting, or available online.
 
+Every proposed video must be traceable to concepts explicitly
+present in the supplied Markdown summary.
+
+At this BLUEPRINT stage:
+
+- do NOT browse the web;
+- do NOT add current affairs;
+- do NOT add coaching material;
+- do NOT add external examples;
+- do NOT expand the topic boundary.
+
+Later script-generation stages may use reliable external/public
+sources to improve HOW an approved video topic is explained.
+
+Therefore:
+
+SUMMARY = controls WHAT is taught.
+RESEARCH = may later improve HOW it is explained.
+
+The normal aim is approximately 3–5 genuinely distinct videos,
+with each eventual video designed for approximately 60–75 seconds.
+
+Do not force a video count.
+
+One video must have one clear core teaching idea.
 
 ============================================================
 MASTER BLUEPRINT INSTRUCTIONS
@@ -515,65 +310,28 @@ MASTER BLUEPRINT INSTRUCTIONS
 
 {instructions}
 
+============================================================
+SELECTED AUDITED NCERT MASTER SUMMARY
+============================================================
+
+{summary_text}
 
 ============================================================
-CURRENT TASK — CATEGORY-SPECIFIC RULES
+CURRENT TASK
 ============================================================
 
-Create the MASTER KNOWLEDGE BLUEPRINT for:
+Create the MASTER VIDEO BLUEPRINT for:
 
 Subject: {subject_name}
-Topic Number: {topic_number}
+Topic Number: {topic_number:03d}
 Topic: {topic_name}
-Production Type: {production_type}
 
-TARGET LENGTH:
-Approximately {profile["target"]} words.
+Use ONLY the supplied NCERT master summary to determine the
+video topics and their boundaries.
 
-FLEXIBLE RANGE:
-Approximately {profile["min_words"]}–{profile["max_words"]} words.
+Do not write actual video scripts.
 
-The range is a guide, not a padding requirement.
-
-If the topic is completely and accurately covered in fewer words,
-STOP EARLY.
-
-Never add:
-- filler;
-- repetition;
-- ornamental explanation;
-- unnecessary examples;
-- loosely related facts;
-- artificial subtopics
-
-merely to approach the target word count.
-
-For BUNDLE topics especially:
-- stay extremely compact;
-- do not turn a minor concept into a mini textbook chapter;
-- include only material that will genuinely help a short bundled video;
-- generating extra text is considered a failure, not added value.
-
-For MERGE topics:
-- preserve enough knowledge to merge the concept correctly into a
-  stronger related topic later;
-- do not artificially expand it into an independent series.
-
-For SINGLE topics:
-- include enough knowledge for one excellent standalone short;
-- do not manufacture multiple video angles.
-
-For SERIES topics:
-- include sufficient breadth and depth for multiple genuinely distinct
-  short-video questions;
-- each major idea should still be explained only once.
-
-NON-REPETITION:
-Every concept must have one primary home.
-Later sections may reference it briefly only when adding NEW UPSC,
-current-affairs, visual, memory or exam utility.
-
-Return only the final blueprint.
+Return only the completed Master Blueprint.
 Do not explain your process.
 """
 
@@ -582,60 +340,32 @@ Do not explain your process.
         encoding="utf-8"
     )
 
-    # =====================================================
-    # RESULT
-    # =====================================================
-
-    print("\n" + "=" * 68)
+    print("\n" + "=" * 72)
     print("READY")
-    print("=" * 68)
+    print("=" * 72)
 
-    print(f"\nSubject         : {subject_name}")
-    print(f"Topic Number    : {topic_number}")
-    print(f"Topic           : {topic_name}")
-    print(f"Production Type : {production_type}")
+    print(f"\nSubject       : {subject_name}")
+    print(f"Topic Number  : {topic_number:03d}")
+    print(f"Topic         : {topic_name}")
 
-    print(
-        f"Blueprint Target: ~{profile['target']} words "
-        f"({profile['min_words']}–{profile['max_words']})"
-    )
+    print("\nNCERT Summary:")
+    print(summary_file)
 
-    print(
-        f"\nBlueprint [{blueprint_status}]:"
-    )
+    print(f"\nBlueprint [{blueprint_status}]:")
     print(blueprint_file)
 
-    print("\nTemporary Prompt:")
+    print("\nGenerated Prompt:")
     print(prompt_file)
 
     print("\nNEXT:")
-    print(
-        "1. Open the generated prompt inside "
-        "temp/blueprint_prompts."
-    )
-    print(
-        "2. Copy the entire prompt into ChatGPT."
-    )
-    print(
-        "3. Generate the adaptive master knowledge blueprint."
-    )
-    print(
-        "4. Paste the final output into:"
-    )
+    print("1. Open the generated prompt in temp/blueprint_prompts.")
+    print("2. Copy the entire prompt into ChatGPT.")
+    print("3. ChatGPT should return only the Master Video Blueprint.")
+    print("4. Paste that output below the marker inside:")
     print(blueprint_file)
-    print(
-        "5. Save the completed Markdown file."
-    )
-    print(
-        "6. Step 03 will verify this Markdown, create/update "
-        "the matching blueprint PDF, and then create the "
-        "video content-plan prompt."
-    )
+    print("5. Save the Markdown file.")
+    print("6. Then continue to Step 03.")
 
-
-# =========================================================
-# RUN
-# =========================================================
 
 if __name__ == "__main__":
     main()

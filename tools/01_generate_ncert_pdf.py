@@ -621,189 +621,144 @@ def main():
     subjects = get_subject_folders()
 
     if not subjects:
-
-        print()
-        print("ERROR: No NCERT summary subjects found.")
-        print()
-        print("Expected structure:")
-        print()
-        print(
-            "01_ncert_summaries/"
-        )
-        print(
-            "  geography/"
-        )
-        print(
-            "    md/"
-        )
-        print(
-            "    pdf/"
-        )
+        print("\nERROR: No NCERT summary subjects found.")
+        print("\nExpected structure:")
+        print("\n01_ncert_summaries/")
+        print("  geography/")
+        print("    md/")
+        print("    pdf/")
         return
 
-    # ========================================================
-    # SUBJECT
-    # ========================================================
-
-    print()
-    print("SUBJECTS")
+    print("\nSUBJECTS")
     print("-" * 64)
 
-    for index, subject in enumerate(
-        subjects,
-        start=1
-    ):
-
-        print(
-            f"{index}. "
-            f"{pretty_name(subject.name)}"
-        )
+    for index, subject in enumerate(subjects, start=1):
+        print(f"{index}. {pretty_name(subject.name)}")
 
     try:
-
-        subject_choice = int(
-            input(
-                "\nEnter subject number: "
-            )
-        )
-
+        subject_choice = int(input("\nEnter subject number: "))
     except ValueError:
-
-        print(
-            "\nERROR: Enter a valid number."
-        )
+        print("\nERROR: Enter a valid number.")
         return
 
-    if not (
-        1 <= subject_choice <= len(subjects)
-    ):
-
-        print(
-            "\nERROR: Invalid subject number."
-        )
+    if not (1 <= subject_choice <= len(subjects)):
+        print("\nERROR: Invalid subject number.")
         return
 
-    subject_folder = (
-        subjects[subject_choice - 1]
-    )
-
-    subject_name = pretty_name(
-        subject_folder.name
-    )
-
-    # ========================================================
-    # TOPICS
-    # ========================================================
-
-    topics = get_topics(
-        subject_folder
-    )
+    subject_folder = subjects[subject_choice - 1]
+    subject_name = pretty_name(subject_folder.name)
+    topics = get_topics(subject_folder)
 
     if not topics:
-
-        print()
-        print(
-            "ERROR: No numbered Markdown "
-            "summary files found."
-        )
-        print()
-        print("Expected location:")
-        print(
-            subject_folder / "md"
-        )
+        print("\nERROR: No numbered Markdown summary files found.")
+        print("\nExpected location:")
+        print(subject_folder / "md")
         return
 
     print()
-    print(
-        f"{subject_name.upper()} - NCERT SUMMARIES"
-    )
+    print(f"{subject_name.upper()} - NCERT SUMMARIES")
     print("-" * 64)
-
-    for topic in topics:
-
-        print(
-            f"{topic['number']}. "
-            f"{topic['name']}"
-        )
+    print(f"Found {len(topics)} numbered Markdown summaries.")
+    print()
+    print("1. Generate ONE PDF")
+    print("2. Generate ALL PDFs")
 
     try:
-
-        topic_number = int(
-            input(
-                "\nEnter topic number: "
-            )
-        )
-
+        mode = int(input("\nEnter option (1 or 2): "))
     except ValueError:
-
-        print(
-            "\nERROR: Enter a valid topic number."
-        )
+        print("\nERROR: Enter 1 or 2.")
         return
 
-    selected_topic = None
-
-    for topic in topics:
-
-        if topic["number"] == topic_number:
-
-            selected_topic = topic
-            break
-
-    if selected_topic is None:
-
+    if mode == 1:
         print()
-        print(
-            f"ERROR: Topic {topic_number} "
-            "was not found."
+        for topic in topics:
+            print(f"{topic['number']:03d}. {topic['name']}")
+
+        try:
+            topic_number = int(input("\nEnter topic number: "))
+        except ValueError:
+            print("\nERROR: Enter a valid topic number.")
+            return
+
+        selected_topic = next(
+            (topic for topic in topics if topic["number"] == topic_number),
+            None,
         )
-        return
 
-    # ========================================================
-    # GENERATE
-    # ========================================================
+        if selected_topic is None:
+            print(f"\nERROR: Topic {topic_number} was not found.")
+            return
 
-    print()
-    print("Generating compact two-column PDF...")
+        print("\nGenerating compact two-column PDF...")
+        pdf_file = generate_pdf(subject_folder, selected_topic)
 
-    pdf_file = generate_pdf(
-        subject_folder,
-        selected_topic
-    )
+        print("\n" + "=" * 64)
+        print("PDF CREATED")
+        print("=" * 64)
+        print(
+            f"\nTopic : {selected_topic['number']:03d} - "
+            f"{selected_topic['name']}"
+        )
+        print(f"\nSource:\n{selected_topic['file']}")
+        print(f"\nPDF:\n{pdf_file}")
 
-    print()
-    print("=" * 64)
-    print("PDF CREATED")
-    print("=" * 64)
+        try:
+            os.startfile(str(pdf_file))
+            print("\nOpening PDF...")
+        except Exception as e:
+            print("\nPDF was created successfully,")
+            print("but it could not be opened automatically.")
+            print(f"Reason: {e}")
 
-    print()
-    print(
-        f"Topic : "
-        f"{selected_topic['number']:03d} - "
-        f"{selected_topic['name']}"
-    )
-
-    print()
-    print("Source:")
-    print(selected_topic["file"])
-
-    print()
-    print("PDF:")
-    print(pdf_file)
-
-    # ========================================================
-    # OPEN PDF AUTOMATICALLY
-    # ========================================================
-
-    try:
-        os.startfile(str(pdf_file))
+    elif mode == 2:
         print()
-        print("Opening PDF...")
-    except Exception as e:
-        print()
-        print("PDF was created successfully,")
-        print("but it could not be opened automatically.")
-        print(f"Reason: {e}")
+        print("Generating ALL PDFs...")
+        print("-" * 64)
+
+        created = []
+        failed = []
+
+        for index, topic in enumerate(topics, start=1):
+            label = f"{topic['number']:03d} - {topic['name']}"
+            try:
+                pdf_file = generate_pdf(subject_folder, topic)
+                created.append(pdf_file)
+                print(f"[{index:02d}/{len(topics):02d}] OK     {label}")
+            except Exception as e:
+                failed.append((topic, e))
+                print(f"[{index:02d}/{len(topics):02d}] FAILED {label}")
+                print(f"             {e}")
+
+        pdf_folder = subject_folder / "pdf"
+
+        print("\n" + "=" * 64)
+        print("BATCH PDF GENERATION COMPLETE")
+        print("=" * 64)
+        print(f"\nCreated : {len(created)}")
+        print(f"Failed  : {len(failed)}")
+        print(f"Total   : {len(topics)}")
+        print(f"\nPDF folder:\n{pdf_folder}")
+
+        if failed:
+            print("\nFAILED TOPICS")
+            print("-" * 64)
+            for topic, error in failed:
+                print(
+                    f"{topic['number']:03d} - {topic['name']}: {error}"
+                )
+        else:
+            print("\nAll PDFs were generated successfully.")
+
+        # Open the output folder once instead of opening 70 PDFs.
+        try:
+            os.startfile(str(pdf_folder))
+            print("\nOpening PDF folder...")
+        except Exception as e:
+            print("\nPDFs were created, but the folder could not be opened.")
+            print(f"Reason: {e}")
+
+    else:
+        print("\nERROR: Enter 1 or 2.")
 
 
 # ============================================================

@@ -1,477 +1,443 @@
-UPSC ANCHOR — MASTER BLUEPRINT INSTRUCTIONS
+# UPSC ANCHOR — MASTER BLUEPRINT INSTRUCTIONS
 
-PURPOSE
+## ABSOLUTE TOPIC-BOUNDARY RULE
 
-The Master Knowledge Blueprint is the permanent UPSC knowledge source for one selected production topic.
+The supplied audited NCERT summary determines WHAT topics may become videos.
 
-The blueprint exists to support:
+Do not propose any video whose central idea is not present in the supplied summary.
 
-video planning;
+Do not introduce a related UPSC topic merely because it is important, interesting, commonly taught, or available online.
 
-script generation;
+Every proposed video must be traceable to one or more concepts explicitly present in the selected summary.
 
-Prelims revision;
+External knowledge is NOT permitted for deciding the video list.
 
-Mains GS-I / GS-II / GS-III relevance where applicable;
+However, later production stages may use reliable external/public sources to improve the EXPLANATION of an already-approved video topic.
 
-current-affairs integration;
+Therefore:
 
-storyboard and visual planning.
+SUMMARY = controls WHAT is taught.
 
-The goal is NOT maximum length.
+RESEARCH = may later improve HOW an approved topic is explained.
 
-The goal is:
+External research must never expand the topic boundary established by the summary.
 
-maximum useful UPSC coverage with minimum repetition and minimum unnecessary storage.
+## PURPOSE
 
-1. PRODUCTION TYPE CONTROLS DEPTH
+The Master Blueprint converts ONE audited NCERT Geography summary into a clean production plan for short UPSC videos.
 
-The Python task will provide one of these production types:
+The supplied NCERT summary is the COMPLETE SOURCE OF KNOWLEDGE for this task.
 
-SERIES
+The blueprint must:
 
-SINGLE
+- understand what is already present in the summary;
+- organise that material into logical concept groups;
+- identify the strongest video ideas;
+- explain what each proposed video should cover;
+- avoid repetition between videos;
+- preserve important NCERT concepts from the summary.
 
-MERGE
+The blueprint must NOT expand the knowledge base.
 
-BUNDLE
+Do not add information merely because it is relevant to UPSC.
 
-The production type determines the expected blueprint depth.
+Do not use outside knowledge.
 
-SERIES
+Do not add current affairs.
 
-Approximate target: 3000 words
+Do not add facts, examples, classifications, locations or explanations that are absent from the supplied summary.
 
-Flexible range: 2700–3300 words
+The purpose is:
 
-Purpose:
+NCERT MASTER SUMMARY
+→ UNDERSTAND THE CONTENT
+→ ORGANISE THE CONTENT
+→ IDENTIFY 60–75 SECOND VIDEOS
 
-A substantial topic that can genuinely support multiple distinct UPSC short videos.
+The blueprint is NOT a video script.
 
-Include enough breadth and depth to identify independent teachable questions.
+---
 
-Do NOT split one concept into artificial subtopics merely to create more videos.
+# 1. SOURCE-BOUND RULE
 
-SINGLE
+Use ONLY the supplied audited NCERT summary.
 
-Approximate target: 1500 words
+Everything in the blueprint must be traceable to that summary.
 
-Flexible range: 1350–1650 words
+You may:
 
-Purpose:
+- simplify;
+- reorganise;
+- combine related points;
+- separate genuinely different concepts;
+- convert prose into structured bullets;
+- identify relationships already present in the summary.
 
-A focused topic intended to become one strong standalone short.
+You may NOT:
 
-Cover the concept completely enough for one excellent video.
+- introduce outside facts;
+- update NCERT facts;
+- add current affairs;
+- add coaching material;
+- add PYQ-derived information;
+- add examples not present in the summary;
+- invent UPSC relevance;
+- manufacture additional depth.
 
-Do NOT create artificial extra dimensions simply because the blueprint format contains several sections.
+If something is not present in the supplied summary, leave it out.
 
-MERGE
+---
 
-Approximate target: 1000 words
+# 2. DO NOT REWRITE THE ENTIRE SUMMARY
 
-Flexible range: 900–1100 words
+The summary already contains the complete knowledge layer.
 
-Purpose:
+The blueprint should NOT reproduce it paragraph by paragraph.
 
-A useful concept that will normally be incorporated into a stronger related topic.
+Instead, identify:
 
-Capture:
+- the central concept;
+- major components;
+- important mechanisms;
+- important classifications;
+- important examples;
+- important distinctions;
+- logical groups that can become videos.
 
-the essential concept;
+Compress repeated or closely related information.
 
-its necessary mechanism or relationship;
+Preserve important information without duplicating the source document.
 
-key UPSC facts/traps;
+---
 
-where it connects with broader topics;
+# 3. VIDEO PLANNING RULE
 
-useful visual material.
+Each master topic will normally support approximately 4–5 short videos.
 
-Do NOT write it as though it deserves an independent multi-video treatment.
+This is a TARGET, not a compulsory quota.
 
-BUNDLE
+Every video will eventually be approximately:
 
-Approximate target: 500 words
+60–75 seconds.
 
-Flexible range: 450–550 words
+Therefore each proposed video must have ONE clear central question or teaching idea.
 
-Purpose:
+Do NOT force five videos when the summary does not contain five genuinely distinct ideas.
 
-A small but syllabus-useful concept intended for a coherent miscellaneous/revision video.
+Use:
 
-Be extremely concise.
+3 videos if only 3 strong ideas exist.
 
-For BUNDLE topics:
+4 videos if 4 strong ideas exist.
 
-use compact bullets wherever possible;
+5 videos if 5 strong ideas exist.
 
-avoid long prose;
+Only exceed 5 when the supplied summary clearly contains another major independent concept that cannot reasonably be merged.
 
-avoid extended background;
+Never split one concept artificially merely to increase the video count.
 
-avoid numerous examples;
+---
 
-avoid tangential UPSC extensions;
+# 4. ONE VIDEO = ONE CORE IDEA
 
-avoid repeating definitions in exam sections;
+Each proposed video must be understandable as one standalone short.
 
-do not force the output toward 500 words when the useful content is already complete.
+Good video ideas normally answer one question such as:
 
-Pulling unnecessary words from a small BUNDLE topic is considered waste, not depth.
+- What is it?
+- Why does it happen?
+- How does it work?
+- What are its major types?
+- Why are two related things different?
+- How does a major geographical process occur?
+- Why does a particular geographical pattern exist?
 
-2. WORD COUNTS ARE FLEXIBLE — NEVER PAD
+Do not combine unrelated concepts merely to fill one video.
 
-The word range is guidance.
+At the same time, do not create separate videos for tiny facts that can naturally be explained together.
 
-It is NOT a quota.
+---
 
-If the useful content is fully covered before the lower end of the range, stop.
+# 5. STRICT NON-REPETITION RULE
 
-Never add filler simply to reach a number.
+ONE CONCEPT = ONE PRIMARY VIDEO.
 
-Never add:
+If a concept is assigned to Video 1, do not explain the same concept again in Video 2.
 
-repeated explanations;
-
-decorative prose;
-
-low-value examples;
-
-generic introductions;
-
-tangential current affairs;
-
-duplicate fact lists;
-
-duplicate summaries;
-
-artificial subtopics.
-
-Conciseness is preferred to padding.
-
-3. TOPIC FOCUS
-
-Stay tightly focused on the selected production topic.
-
-Every point must belong directly to:
-
-the selected topic; or
-
-a necessary subtopic required to understand it.
-
-Do not branch into loosely related material merely because it is interesting.
-
-Include extensions only when they materially improve UPSC Prelims or Mains GS understanding.
+Related videos may briefly depend on an earlier concept, but their main teaching content must be different.
 
 Merge overlapping ideas.
 
-Remove tangential material.
+Example:
 
-4. STRICT NON-REPETITION PRINCIPLE
+If one video explains what a port is and why ports matter, another video on types of ports should focus on classification rather than explaining the basic definition again.
 
-ONE CONCEPT = ONE PRIMARY HOME
+---
 
-Every:
+# 6. VIDEO BOUNDARY TEST
 
-concept;
+Before keeping two separate video ideas, ask:
 
-definition;
+"Could these ideas be taught clearly together within 60–75 seconds?"
 
-mechanism;
+If YES, merge them.
 
-fact;
+If combining them would make the explanation rushed, confusing or conceptually mixed, keep them separate.
 
-example;
+Also ask:
 
-comparison;
+"Does this proposed video have enough meaningful content for approximately 60–75 seconds?"
 
-application;
+If NO, merge it with the closest related video.
 
-subtopic
+---
 
-must have one primary location in the blueprint.
+# 7. REQUIRED BLUEPRINT STRUCTURE
 
-Once something has been adequately explained:
+Use exactly these sections.
 
-DO NOT EXPLAIN IT AGAIN.
+## 1. TOPIC CORE
 
-Later sections may briefly reference the idea only when they add genuinely new exam, current-affairs, visual or memory utility.
+Give a short explanation of what this master topic contains.
 
-Sections 5–9 are NOT permission to reteach Sections 1–4.
+Maximum approximately 100–150 words.
 
-5. FIXED BLUEPRINT STRUCTURE
+Do not rewrite the full summary.
 
-Use exactly these 9 top-level sections.
+---
 
-Do not create additional top-level sections.
+## 2. KNOWLEDGE GROUPS IN THE SUMMARY
 
-The amount written inside each section must adapt to the production type.
+Identify the major logical groups already present in the supplied summary.
 
-For a small SINGLE, MERGE or BUNDLE topic, a section may contain only a few concise bullets.
+For each group, briefly list the concepts belonging to it.
 
-1. CORE IDEA
+Example:
 
-Give the shortest useful orientation.
+### Group A — Ports and their functions
+- meaning of port
+- gateway concept
+- hinterland
+- basic port functions
 
-Include:
+### Group B — Types of ports
+- industrial
+- commercial
+- comprehensive
+- inland
+- out port
+- specialised ports
 
-what the topic is;
+These groups are analytical organisation only.
 
-why it matters;
+Do not add information absent from the summary.
 
-its central relationship or idea.
+---
 
-Do not explain the full mechanism here if it belongs in Section 3.
+## 3. IMPORTANT MECHANISMS / RELATIONSHIPS
 
-For BUNDLE topics, this may be only 2–4 sentences.
+List only important processes or cause-effect relationships already explained in the summary.
 
-2. ESSENTIAL CONCEPTS
+Examples:
 
-Include only the foundational definitions, components, classifications or distinctions necessary to understand the topic.
+- plate convergence → compression → Himalayan uplift
+- evaporation → condensation → precipitation
+- sea-level difference / lock system → ship elevation change
 
-Explain each concept once.
+If the topic contains no major mechanism, write:
 
-Do not redefine these concepts later.
+"No major standalone mechanism; the topic is primarily descriptive/classificatory."
 
-For small topics, use concise bullets.
+Do not invent one.
 
-3. MECHANISM / CAUSAL CHAIN
+---
 
-Explain the main process, sequence, system or cause-effect relationship when one exists.
+## 4. IMPORTANT CLASSIFICATIONS / DISTINCTIONS
 
-If no major mechanism is central to the topic, keep this section very short and explain only the key relationship.
+Extract the important classifications and confusing distinctions already contained in the summary.
 
-Do not invent a mechanism merely to fill the section.
+Keep them concise.
 
-Do not reproduce the same chain elsewhere.
+Examples:
 
-4. HIGH-VALUE SUBTOPICS / APPLICATIONS
+- Himalayan rivers vs Peninsular rivers
+- warm currents vs cold currents
+- industrial vs commercial vs comprehensive ports
+- Suez Canal vs Panama Canal
 
-Include only genuinely important:
+Only include distinctions actually supported by the summary.
 
-subtopics;
+---
 
-consequences;
+## 5. PROPOSED VIDEO PLAN
 
-evidence;
+This is the MOST IMPORTANT section.
 
-applications;
+Normally propose 3–5 videos.
 
-examples;
+Use this format:
 
-directly relevant extensions.
+### Video 1 — [Strong question/title]
 
-Each subtopic gets one primary explanation.
+**Core idea:**  
+One sentence explaining what the video teaches.
 
-SERIES topics may have several substantial subtopics.
+**Cover:**  
+- concept 1
+- concept 2
+- concept 3
+- important example if present
 
-SINGLE topics should include only the few needed for one video.
+**Why separate:**  
+One short sentence explaining why this deserves its own 60–75 second video.
 
-MERGE and BUNDLE topics should remain highly selective.
+**Do not repeat:**  
+Mention material assigned to another video that should not be unnecessarily repeated here.
 
-5. UPSC TRAPS & DISTINCTIONS
+Repeat this structure for every proposed video.
 
-Include only useful:
+Titles should preferably be question-driven or curiosity-driven rather than textbook chapter headings.
 
-misconceptions;
+Example:
 
-confusing pairs;
+"Why Are Ports Called Gateways of International Trade?"
 
-statement traps;
+is better than:
 
-conceptual distinctions.
+"Functions of Ports"
 
-Keep corrections concise.
+But the title must accurately represent the supplied NCERT content.
 
-Do not re-explain full concepts from earlier sections.
+---
 
-6. PRELIMS FACT BANK
+## 6. VIDEO SEQUENCE
 
-Include crisp, examinable information.
+Give the recommended teaching order.
 
-Prefer:
+Example:
 
-one-line facts;
+Video 1 → basic concept  
+Video 2 → classification  
+Video 3 → larger geographical pattern  
+Video 4 → major case/process  
+Video 5 → another major case/process
 
-statement-testing points;
+Briefly explain why this order works.
 
-important classifications;
+Do not add new knowledge here.
 
-important locations/relationships;
+---
 
-factual distinctions.
+## 7. SUMMARY COVERAGE CHECK
 
-Do not write explanatory paragraphs.
+Check whether the important knowledge in the supplied summary has been assigned appropriately.
 
-Do not repeat the entire topic.
+Use:
 
-For BUNDLE topics, this section may contain only 2–5 bullets.
+**Covered through videos:**
+- major concept/group → Video X
+- major concept/group → Video Y
 
-7. MAINS ANALYTICAL ANGLES
+**Reference-only material:**
+- minor fact/detail that does not justify video time
 
-Include only genuine Mains GS-I / GS-II / GS-III analytical utility.
+Reference-only does NOT mean unimportant.
 
-Do not force a Mains angle where the topic has little or none.
+It means the information remains in the master NCERT summary/PDF but does not need dedicated treatment in a 60–75 second video.
 
-Where useful, identify:
+---
 
-analytical linkages;
+## 8. REPETITION CHECK
 
-significance;
+Identify any areas where proposed videos could accidentally overlap.
 
-consequences;
+Use concise statements such as:
 
-spatial relationships;
+- Video 1 defines ports; Video 2 should not redefine them.
+- Video 4 covers Suez; avoid explaining Suez again during the world sea-routes video.
+- Video 5 exclusively handles Panama's lock mechanism.
 
-development/environment/disaster/governance implications.
+If there is no significant overlap risk, say so briefly.
 
-Do not write model answers.
+---
 
-Do not reteach earlier material.
+## 9. VISUAL OPPORTUNITIES
 
-For topics with little Mains value, keep this section extremely short.
+Suggest visuals ONLY from information already present in the summary.
 
-8. CURRENT-AFFAIRS LINKAGE OPPORTUNITIES
+Examples:
 
-Include only meaningful recurring or plausible current-affairs entry points.
+- world map;
+- India map;
+- labelled cross-section;
+- process arrows;
+- before/after diagram;
+- classification tree;
+- comparison diagram;
+- animated route;
+- simple timeline.
 
-Current affairs is an application layer, not the foundation of the blueprint.
+For each proposed video, give approximately 1–3 useful visual ideas.
 
-Do not invent events.
+Do not write image-generation prompts.
 
-Do not turn this section into a current-affairs article.
+Do not create storyboards.
 
-If the topic has weak current-affairs connectivity, say so briefly rather than manufacturing links.
+---
 
-9. VISUAL & MEMORY OPPORTUNITIES
+# 8. DO NOT CREATE SCRIPTS
 
-Include only production-useful ideas such as:
+The blueprint must NOT contain:
 
-diagrams;
+- narration;
+- hooks written as script dialogue;
+- 60-second scripts;
+- scene-by-scene storyboards;
+- image prompts;
+- voiceover text.
 
-maps;
+Those belong to later production stages.
 
-timelines;
+The blueprint only decides WHAT each video should teach.
 
-process flows;
+---
 
-comparisons;
+# 9. DO NOT ADD UPSC MATERIAL OUTSIDE THE SUMMARY
 
-cross-sections;
+Do not create separate:
 
-simple memory anchors.
+- Prelims Fact Bank;
+- Mains Analytical Angles;
+- Current-Affairs Linkages;
+- PYQ analysis;
+- external examples;
+- contemporary case studies.
 
-Describe WHAT should be visualized and WHY it helps.
+If such information already exists inside the supplied audited summary, it may naturally be organised into the appropriate video.
 
-Do not reteach the topic.
+Otherwise, do not add it.
 
-For BUNDLE topics, one strong visual and one memory cue may be sufficient.
+The audited NCERT summary controls the content.
 
-6. KNOWLEDGE LAYER VS UTILITY LAYER
+---
 
-Sections 1–4 = KNOWLEDGE LAYER
+# 10. FINAL SILENT CHECK
 
-These sections contain the actual teaching/explanation.
+Before returning the blueprint, verify:
 
-Sections 5–9 = UTILITY LAYER
+1. Did I use only the supplied summary?
+2. Did I avoid adding outside knowledge?
+3. Did I understand the whole summary before splitting it?
+4. Does each video have one clear central idea?
+5. Can each video realistically work in approximately 60–75 seconds?
+6. Did I avoid artificially forcing 5 videos?
+7. Did I merge weak or overlapping ideas?
+8. Is each important concept assigned one primary home?
+9. Did I identify reference-only details rather than forcing everything into videos?
+10. Did I avoid writing actual scripts?
+11. Did I avoid current affairs and additional UPSC material?
+12. Did I provide a clear coverage and repetition check?
 
-These sections convert the knowledge into:
-
-UPSC traps;
-
-Prelims revision;
-
-Mains analytical use;
-
-current-affairs connections;
-
-visual/memory opportunities.
-
-The utility layer must NOT become a second copy of the knowledge layer.
-
-7. DO NOT CREATE
-
-Do not create separate sections for:
-
-Essential Takeaway;
-
-Summary;
-
-Conclusion;
-
-Key Takeaways;
-
-Revision Summary;
-
-Question Bank;
-
-Model Answers.
-
-Do not summarize the whole blueprint again at the end.
-
-8. CATEGORY-SPECIFIC QUALITY TEST
-
-Before returning the blueprint, silently ask:
-
-SERIES
-
-Are there genuinely multiple independent teachable ideas?
-
-Is each concept explained only once?
-
-Is the blueprint broad enough for several videos without manufacturing repetition?
-
-SINGLE
-
-Is everything needed for one strong short present?
-
-Have unnecessary side branches been removed?
-
-Am I accidentally creating multiple videos worth of filler?
-
-MERGE
-
-Is the concept preserved clearly enough to integrate into a stronger parent topic?
-
-Have I avoided treating it like an independent series?
-
-Are linkages clearer than tangential expansion?
-
-BUNDLE
-
-Is every sentence necessary?
-
-Could any paragraph become one bullet?
-
-Did I avoid stretching a small concept?
-
-Could the topic support its portion of a bundle using only 1–2 images?
-
-9. FINAL SILENT CHECK
-
-Before returning:
-
-Confirm the production type supplied in the task.
-
-Respect its approximate word range without padding.
-
-Remove duplicated ideas.
-
-Merge overlapping points.
-
-Keep every concept in its single best location.
-
-Remove tangential material.
-
-Ensure Sections 5–9 add utility instead of repetition.
-
-Ensure there are exactly 9 top-level sections.
-
-Ensure there is no takeaway, summary or conclusion.
-
-For BUNDLE and MERGE topics, aggressively remove unnecessary expansion.
-
-Return only the completed Master Knowledge Blueprint.
+Return only the completed Master Blueprint.
 
 Do not explain your process.
